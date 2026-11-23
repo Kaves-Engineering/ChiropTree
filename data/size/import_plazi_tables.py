@@ -70,7 +70,8 @@ from collections import defaultdict
 from pathlib import Path
 
 from import_plazi_literature import hmw_ranges, known_dois, plausible, upstream
-from size_lib import RAW, REVIEW_DIR, SizeResolver, check_raw, number, report, write_review, write_rows
+from size_lib import (RAW, REVIEW_DIR, SizeResolver, check_raw, highlight_text, number, plazi_table, report,
+                      write_review, write_rows)
 
 HERE = Path(__file__).parent
 MANIFEST = HERE / "plazi-tables-sources.json"
@@ -119,7 +120,7 @@ CELL = [re.compile(p) for p in (
     rf"^(?P<mean>{NUM})$",
     rf"^(?P<lo>{NUM}){DASH}(?P<hi>{NUM}){N_AFTER}$",
     rf"^(?P<mean>{NUM})\s*±\s*(?P<sd>{NUM}){N_AFTER}$",
-    rf"^(?P<mean>{NUM})\s*(?:±\s*(?P<sd>{NUM}))?\s*[(\[]\s*(?P<lo>{NUM}){DASH}(?P<hi>{NUM}){N_TAIL}\s*[)\]](?:\s*(?P<sd2>{NUM}))?{N_AFTER}$",
+    rf"^(?P<mean>{NUM})\s*(?:±\s*(?P<sd>{NUM}))?\s*[(\[]\s*(?P<lo>{NUM}){DASH}(?P<hi>{NUM}){N_TAIL}\s*[)\]](?:\s*(?P<sd2>\d{{1,3}}\.\d{{1,3}}))?(?:\s+(?P<n5>\d{{1,4}}))?{N_AFTER}$",
     rf"^(?P<lo>{NUM}){DASH}(?P<hi>{NUM})\s*[(\[]\s*(?P<mean>{NUM})\s*(?:±\s*(?P<sd>{NUM}))?{N_TAIL}\s*[)\]]{N_AFTER}$",
 )]
 EMPTY = re.compile(r"^(?:|[-–—−]+|NA|N/A|n\.a\.|nd|–-|\?)$", re.I)
@@ -165,13 +166,15 @@ class Table:
         body = re.sub(r"<caption\b.*?</caption>|<tfoot\b.*?</tfoot>", " ", body, flags=re.S)
         body = re.sub(r"<(t[hd])\b([^>]*?)/>", r"<\1\2></\1>", body)  # empty cells: <th/>
         raw = []
+        self.cells = []  # every cell's text in document order, as table.plazi.org renders it
         for row in re.findall(r"<tr\b.*?</tr>", body, re.S):
             cells = []
             for attrs, inner in re.findall(r"<t[hd]\b([^>]*)>(.*?)</t[hd]>", row, re.S):
                 span = re.search(r'colspan="(\d+)"', attrs)
                 down = re.search(r'rowspan="(\d+)"', attrs)
                 cells.append((text_of(inner), taxa_of(inner), int(span.group(1)) if span else 1,
-                              int(down.group(1)) if down else 1))
+                              int(down.group(1)) if down else 1, len(self.cells)))
+                self.cells.append(text_of(inner))
             raw.append(cells)
         self.width = max((sum(c[2] for c in r) for r in raw), default=0)
         self.grid, self.spanning = self._expand(raw)
@@ -179,8 +182,10 @@ class Table:
 
     def _expand(self, raw):
         grid, spanning, pending = [], [], {}
+        self.origin = []  # grid position -> index in self.cells (None: implied by the row above)
         for cells in raw:
             row = [None] * self.width
+            origin = [None] * self.width
             for col, (left, cell) in list(pending.items()):
                 row[col] = cell
                 if left <= 1:
@@ -194,20 +199,22 @@ class Table:
             skip = len(free) - need if short and grid and any(parse_cell(c[0]) for c in cells) else 0
             if short and not skip:
                 # a short header row cannot be placed over its columns: keep its text, drop its names
-                cells = [(t, set(), sp, dn) for t, _, sp, dn in cells]
+                cells = [(t, set(), sp, dn, ix) for t, _, sp, dn, ix in cells]
             for col in free[:skip]:
                 row[col] = grid[-1][col] if grid else ("", set())
             slots = iter(free[skip:])
-            for text, taxa, span, down in cells:
-                for k in range(span):
+            for text, taxa, span, down, index in cells:
+                for _ in range(span):
                     col = next(slots, None)
                     if col is None:
                         break
                     # a spanning header ("Females", a species) applies to every column under it
                     row[col] = (text, taxa)
+                    origin[col] = index
                     if down > 1:
                         pending[col] = (down - 1, row[col])
             grid.append([c if c is not None else ("", set()) for c in row])
+            self.origin.append(origin)
             spanning.append(len(cells) == 1 and cells[0][2] >= max(2, self.width - 1))
         return grid, spanning
 
@@ -235,7 +242,8 @@ def parse_cell(text: str) -> dict | None:
         if not m:
             continue
         g = m.groupdict()
-        n = next((g.get(k) for k in ("n1", "n2", "n3", "n4") if g.get(k)), None)
+        # "mean (min-max) SD [n]": an SD has a decimal point; a bare integer after the range is n
+        n = next((g.get(k) for k in ("n1", "n2", "n3", "n4", "n5") if g.get(k)), None)
         sd = g.get("sd") or g.get("sd2")
         out = {"mean": float(g["mean"]) if g.get("mean") else None, "sd": float(sd) if sd else None,
                "low": float(g["lo"]) if g.get("lo") else None, "high": float(g["hi"]) if g.get("hi") else None,
@@ -370,7 +378,7 @@ def interpret(value: dict, table: Table, all_taxa: set) -> tuple[dict | None, st
         return None, "no single species" if not taxa else "several species in context"
     stat, sex, holotype, residual = "", "pooled", False, []
     for w in label_words:
-        bare = re.sub(r"\s*\(n\s*=\s*\d+\)", "", w).strip()
+        bare = re.sub(r"\s*\(?\bn\s*=\s*\d+\s*\)?", "", w).strip()
         hit = next((name for name, p in STAT_WORDS if p.match(bare)), "")
         if hit:
             stat = hit
@@ -382,7 +390,7 @@ def interpret(value: dict, table: Table, all_taxa: set) -> tuple[dict | None, st
             return None, "both sexes in one label"
         if HOLOTYPE.search(bare):
             holotype = True
-        n_in_label = re.search(r"\(\s*n\s*=\s*(\d+)\s*\)", w)
+        n_in_label = re.search(r"\bn\s*=\s*(\d+)\b", w)
         cell = value["cell"]
         if n_in_label and cell["n"] is None and (cell["sd"] is not None or cell["low"] is not None):
             value["cell"]["n"] = int(n_in_label.group(1))
@@ -410,9 +418,16 @@ def observations(items: list[dict]) -> list[dict]:
     for it in items:
         key = (it["species"], it["trait"], it["sex"], it["residual"])
         obs = series[key]
-        obs.setdefault("verbatim", []).append(it["text"])
-        obs.update(species=it["species"], trait=it["trait"], sex=it["sex"], holotype=it["holotype"])
         cell, stat = it["cell"], it["stat"]
+        # the cell that prints the value itself comes first: it is what the link highlights
+        primary = "at" not in obs and stat in ("", "mean", "range") and \
+            (cell["mean"] is not None or cell["low"] is not None)
+        if primary:
+            obs["at"] = (it["row"], it["col"])
+            obs.setdefault("verbatim", []).insert(0, it["text"])
+        else:
+            obs.setdefault("verbatim", []).append(it["text"])
+        obs.update(species=it["species"], trait=it["trait"], sex=it["sex"], holotype=it["holotype"])
         if stat in ("", "mean"):
             for k in ("mean", "sd", "low", "high", "n"):
                 put(obs, k, cell[k])
@@ -487,14 +502,55 @@ def fig_of(obs: dict) -> dict:
     return {"value": value, "low": obs.get("low"), "high": obs.get("high")}
 
 
-def size_row(uuid: str, meta: dict, k: int, species: dict, obs: dict, method: str) -> dict:
+def occurs(needle: str, text: str) -> bool:
+    """needle in text as a whole number or phrase, the way a text fragment matches it."""
+    return re.search(rf"(?<![\w.]){re.escape(needle)}(?![\w])", text) is not None
+
+
+def cell_context(table: Table, at: tuple | None, verbatim: str) -> str:
+    """Locator words that make the table link highlight this cell, not an earlier
+    one printing the same figure ("5.7" may appear five times in one table).
+
+    A text fragment's prefix must be the text right before the figure, ignoring
+    white space: on table.plazi.org that is the previous non-empty cell. When the
+    figure alone is not unique on the page, the previous cell's text is named as
+    the prefix ('cell after "..."'), and when that pair still repeats, the next
+    cell's text as the suffix ('before "..."'). size_lib.plazi_table_context()
+    reads them back."""
+    needle = highlight_text(verbatim)
+    if not at or not needle:
+        return ""
+    index = table.origin[at[0]][at[1]]
+    if index is None or table.cells[index] != needle:
+        return ""
+    page = [(i, t) for i, t in enumerate(table.cells) if t]
+    hits = [k for k, (_, t) in enumerate(page) if occurs(needle, t)]
+    extra = sum(occurs(needle, t) for t in (table.caption, table.foot))
+    if len(hits) + extra <= 1:
+        return ""
+    k = next(k for k, (i, _) in enumerate(page) if i == index)
+    prefix = page[k - 1][1] if k > 0 else ""
+    suffix = page[k + 1][1] if k + 1 < len(page) else ""
+    if not prefix or '"' in prefix + suffix:
+        return ""
+    same_prefix = [h for h in hits if h > 0 and page[h - 1][1] == prefix and page[h][1] == needle]
+    if len(same_prefix) <= 1 and not extra:
+        return f'; cell after "{prefix}"'
+    if suffix:
+        return f'; cell after "{prefix}"; before "{suffix}"'
+    return f'; cell after "{prefix}"'
+
+
+def size_row(uuid: str, meta: dict, k: int, species: dict, obs: dict, method: str, table: Table) -> dict:
     label = meta.get("label") or "Table"
+    verbatim = " | ".join(dict.fromkeys(obs["verbatim"]))[:300]
     row = {
         "observation_id": f"{REFERENCE}-{uuid}-{k}", "mdd_id": species["id"],
         "verbatim_taxon_name": obs["species"], "taxon_match_method": method, "reference_id": REFERENCE,
-        "locator": f"{label}; Plazi table {uuid}", "trait": obs["trait"], "basis": "measured",
+        "locator": f"{label}; Plazi table {uuid}{cell_context(table, obs.get('at'), verbatim)}",
+        "trait": obs["trait"], "basis": "measured",
         "sex": obs["sex"], "upstream_source": upstream(meta), "data_year": meta.get("year", ""),
-        "verbatim_value": " | ".join(dict.fromkeys(obs["verbatim"]))[:300],
+        "verbatim_value": verbatim,
         "n": str(obs["n"]) if obs.get("n") else "",
     }
     notes = []
@@ -555,7 +611,7 @@ def collect(manifest: dict, resolver: SizeResolver, hmw: dict, skip_dois: set):
                 repeats += 1
                 continue
             k += 1
-            rows.append(size_row(uuid, meta, k, species, obs, method))
+            rows.append(size_row(uuid, meta, k, species, obs, method, table))
     return dedupe_across_tables(rows), review, repeats
 
 
@@ -596,7 +652,7 @@ def main() -> None:
     write_figure_review(review, manifest)
     report(REFERENCE, rows, resolver)
     print(f"  {len(rows)} rows from {len({r['upstream_source'] for r in rows})} articles "
-          f"({len({r['locator'] for r in rows})} tables); {repeats} values already in the text import; "
+          f"({len({plazi_table(r['locator']) for r in rows})} tables); {repeats} values already in the text import; "
           f"{len(set(review))} items for review in {FIGURE_REVIEW.relative_to(HERE.parent.parent)}")
 
 

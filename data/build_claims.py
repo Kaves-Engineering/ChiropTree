@@ -62,6 +62,7 @@ from size_lib import (
     PLAZI_TABLE_PAGE,
     highlight_text,
     plazi_table,
+    plazi_table_context,
     plazi_treatment,
 )
 
@@ -125,12 +126,16 @@ def _public(ref: dict) -> dict:
 
 # ---------------------------------------------------------------- deep links
 
-def text_fragment(text: str) -> str:
+def text_fragment(text: str, prefix: str = "", suffix: str = "") -> str:
     """A #:~:text= fragment that makes Chrome, Edge and Safari highlight text.
 
-    '-', '&' and ',' are syntax inside a text directive, so they are escaped."""
-    quoted = urllib.parse.quote(text, safe="")
-    return "#:~:text=" + quoted.replace("-", "%2D")
+    '-', '&' and ',' are syntax inside a text directive, so they are escaped. A
+    prefix (the text right before it, such as the previous table cell) and a
+    suffix pick one occurrence of a figure the page prints several times."""
+    def term(value: str) -> str:
+        return urllib.parse.quote(value, safe="").replace("-", "%2D")
+    return ("#:~:text=" + (term(prefix) + "-," if prefix else "") + term(text) +
+            (",-" + term(suffix) if suffix else ""))
 
 
 def plazi_link(locator: str, verbatim: str, trait_word: str = "") -> tuple[str, str]:
@@ -142,7 +147,8 @@ def plazi_link(locator: str, verbatim: str, trait_word: str = "") -> tuple[str, 
     needle = highlight_text(verbatim)
     if not needle:
         return page, ""
-    return page + text_fragment(needle), needle
+    prefix, suffix = plazi_table_context(locator) if table else ("", "")
+    return page + text_fragment(needle, prefix, suffix), needle
 
 
 # ---------------------------------------------------------------- claims

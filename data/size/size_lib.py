@@ -90,6 +90,14 @@ def plazi_table(locator: str) -> str:
     return match.group(1) if match else ""
 
 
+def plazi_table_context(locator: str) -> tuple[str, str]:
+    """(prefix, suffix) a table locator names so its link highlights the right cell:
+    '; cell after "<previous cell>"; before "<next cell>"' (import_plazi_tables.py)."""
+    after = re.search(r'; cell after "([^"]*)"', locator or "")
+    before = re.search(r'; before "([^"]*)"', locator or "")
+    return (after.group(1) if after else "", before.group(1) if before else "")
+
+
 def highlight_text(verbatim: str) -> str:
     """The shortest printed text worth highlighting: the number and its unit.
 
