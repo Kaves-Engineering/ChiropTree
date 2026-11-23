@@ -214,6 +214,31 @@ def validate_body_size(taxonomy: dict) -> None:
                     assert 0 <= i < len(refs), f"body size: {name} cites a missing upstream"
 
 
+def validate_evidence(taxonomy: dict) -> None:
+    """The Sources & evidence files: one per bat species, each matching the
+    SHA-256 the index pins, every claim with a known status and every source it
+    cites listed in the index."""
+    index = load("evidence/index.json")
+    ids = {record["id"] for record in taxonomy["species"]}
+    assert set(index["species"]) == ids, "evidence/index.json: does not cover exactly the bat species"
+    fields = index["_meta"]["fields"]
+    statuses = set(index["_meta"]["statuses"])
+    status, source = fields.index("status"), fields.index("source")
+    for mdd_id, digest in index["species"].items():
+        path = HERE / "evidence" / f"{mdd_id}.json"
+        assert path.is_file(), f"evidence: missing {path.name}"
+        content = path.read_bytes().replace(b"\r\n", b"\n")
+        assert hashlib.sha256(content).hexdigest() == digest, f"evidence: {path.name} does not match the index"
+        file = json.loads(content)
+        assert file["id"] == mdd_id, f"evidence: {path.name} holds another species"
+        for row in file["claims"]:
+            assert len(row) == len(fields), f"evidence: {path.name} has a claim of the wrong shape"
+            assert row[status] in statuses, f"evidence: {path.name} has an unknown status {row[status]!r}"
+            assert row[source] in index["sources"], f"evidence: {path.name} cites {row[source]!r}, not in the index"
+    stray = {p.stem for p in (HERE / "evidence").glob("*.json")} - ids - {"index"}
+    assert not stray, f"evidence: files for species not in the taxonomy: {sorted(stray)[:5]}"
+
+
 def validate_diet(taxonomy: dict) -> None:
     """Every diet entry names a real species, known guilds and a known route."""
     diet = load("chiroptera_diet.json")
@@ -227,6 +252,30 @@ def validate_diet(taxonomy: dict) -> None:
         assert entry["b"] in bases, f"diet: {name} has an unknown route {entry['b']!r}"
         if "sh" in entry:
             assert 0 < sum(entry["sh"].values()) <= 101, f"diet: {name} shares do not add up"
+
+
+def validate_foraging(taxonomy: dict) -> None:
+    """Every foraging record names a real species, known codes, levels and flags,
+    and every HMW code points at a sentence it keeps."""
+    data = load("chiroptera_foraging.json")
+    meta = data["_meta"]
+    species = {record["sciName"].replace("_", " ") for record in taxonomy["species"]}
+    assert set(data["species"]) <= species, "chiroptera_foraging.json: species not in the taxonomy"
+    codes = {"m": set(meta["modes"]), "h": set(meta["spaces"])}
+    for name, records in data["species"].items():
+        assert records, f"foraging: {name} has no source records"
+        for rec in records:
+            assert rec["r"] in meta["sources"], f"foraging: {name} has an unknown source {rec['r']!r}"
+            assert rec["b"] in meta["bases"], f"foraging: {name} has an unknown basis {rec['b']!r}"
+            assert rec["m"] or rec["h"], f"foraging: {name} has an empty {rec['r']} record"
+            for trait in ("m", "h"):
+                for code, (level, flags, sentences) in rec[trait].items():
+                    assert code in codes[trait], f"foraging: {name} has an unknown code {code!r}"
+                    assert level in (1, 2), f"foraging: {name} {code} has level {level!r}"
+                    assert set(flags) <= set(meta["flags"]), f"foraging: {name} {code} has flags {flags!r}"
+                    if rec["r"] == "hmw":
+                        assert sentences and all(0 <= i < len(rec["t"]) for i in sentences), \
+                            f"foraging: {name} {code} does not point at a kept sentence"
 
 
 def validate_manifest() -> None:
@@ -250,6 +299,8 @@ def main() -> None:
     validate_name_history(bats)
     validate_body_size(bats)
     validate_diet(bats)
+    validate_foraging(bats)
+    validate_evidence(bats)
     validate_names("marine_mammal_danish_names.json", marine_ids)
     birds = load("bird_taxonomy.json")
     bird_ids, _ = validate_taxonomy(birds, "birds")

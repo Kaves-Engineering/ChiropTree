@@ -86,7 +86,7 @@ async function open(browser, file, viewport, scheme){
     assert.equal(await page.locator('#plot-key .plot-key-fam').count(), await page.evaluate(()=>plotState.fams.length), 'key lists every family');
 
     // the line under the title says what is selected
-    assert.equal(await page.textContent('#plot-sel'), 'All families, tribes, genera and diets', 'selection line, nothing narrowed');
+    assert.equal(await page.textContent('#plot-sel'), 'All families, tribes, genera, diets and foraging spaces', 'selection line, nothing narrowed');
     await page.click('#plot-fam-none');
     await page.click('label[for="plot-fam-Molossidae"]');
     assert.equal(await page.textContent('#plot-sel'), 'FamilyMolossidae', 'selection line names the one family');

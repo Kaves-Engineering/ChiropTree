@@ -54,6 +54,10 @@
    "bytes": 100412,
    "sha256": "2717a4f8329a9ef2544bd9a36b20e73f9681f67f609375a624112f4a25bbdbf0"
   },
+  "chiroptera_foraging.json": {
+   "bytes": 197279,
+   "sha256": "75a6a61ece98a3ba366b42ad519f5cb7ea1059ba1e0b60a7ffc1213415458732"
+  },
   "chiroptera_name_history.json": {
    "bytes": 713417,
    "sha256": "4d5ac10c0b372785cdc35a594f9e7acb3446bfc2a82f13f35b5e86060a57232a"
@@ -73,6 +77,10 @@
   "dinosaur_taxonomy.json": {
    "bytes": 911341,
    "sha256": "07d083f69f10427af1e5ed7084b50442bd41c69efe1a3e57550fac2e78d4667d"
+  },
+  "evidence/index.json": {
+   "bytes": 207467,
+   "sha256": "72981c2787386d26a8a32f70eb8dc19bf4b39f8d73ef7374e9516f17a4ce7ddd"
   },
   "gbif_country_supplement.json": {
    "bytes": 7760,

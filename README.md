@@ -253,6 +253,53 @@ the plot, marked by diet, a species eating several foods gets one overlapping
 marker per food, and the diet filter keeps it while any of its foods is
 ticked.
 
+**`data/chiroptera_foraging.json`** says how each species hunts and in what
+space, using the bat guilds of Denzinger & Schnitzler (2013,
+[doi:10.3389/fphys.2013.00164](https://doi.org/10.3389/fphys.2013.00164)). It
+is built by **`data/build_foraging.py`** and shown in the species card's
+**Foraging** section, with the diet beside it.
+
+- **Hunting strategy:** aerial hawking, trawling, gleaning, perch hunting
+  (fly-catching), and for plant visitors, hovering or landing at plants.
+- **Foraging space:** open space, edge space, narrow space.
+
+A species can have several of each. Each one is *typical* or *occasional*.
+
+It has two sources:
+
+1. **AfroBaT** (Cosentino et al. 2023, Sci. Data, CC0), the pre-imputation
+   tables. Its trophic traits were never imputed. They are coded per species,
+   0/1/2, for 320 African bats. The zip is cached in the gitignored
+   `data/raw/afrobat/` and pinned by SHA-256.
+2. **HMW vol. 9 "Food and Feeding"**, from the Plazi treatments
+   `data/size/fetch_hmw.py` caches. The text is read sentence by sentence
+   with patterns, and every code keeps the sentence it came from. The card
+   shows the sentence, and links to it at Plazi with it highlighted.
+   - A hedged sentence ("probably") marks its codes *probably*.
+   - A sentence that reasons from relatives or wing shape marks them
+     *inferred*.
+   - "Sometimes" or "also" makes a code *occasional*.
+   - A "not" or "rather than" clause gives nothing.
+   - Capture records and sentences about roosting or drinking give no space.
+   - `READ_AS` in the builder overrides the few sentences the patterns read
+     wrong.
+
+   Every sentence the patterns read is written to
+   `data/raw/afrobat/hmw_foraging_review.tsv` for checking by hand.
+
+Nothing is filled in from the genus, because close relatives can forage
+differently (*Myotis* hawks, gleans and trawls). About 640 of 1,514 species
+have a record, and about 500 have a hunting strategy. The rest say "not
+described". A name that has since been split gives its codes to every
+daughter species, as diet does. The evidence ledger has one claim per code.
+The HMW claims link to the Plazi sentence and are checked there.
+
+The call plot has a **Foraging space** filter row (open, edge, narrow, not
+described) beside the diet row. A species counts in each space a source calls
+typical, or failing that in each space it uses occasionally. The filter keeps
+it while any of its spaces is ticked. The tooltip and data table show the
+space too.
+
 To fill the plot, three call sources were added in November 2026:
 - `build_zamora_2016_mexico_calls.py`: Zamora-Gutierrez et al. (2016), the
   per-call SonoBat measurements on Dryad (CC0). Values are summarised per
@@ -307,6 +354,35 @@ content rows are `COMPARE_ROWS` and the chart is `compareChartHTML`, which
 `build_dinosaur_page.py` swaps for fossil-record rows and the time scale. The
 bird and marine pages keep the master's rows, and any row with no values for
 the picked species is left out.
+
+## Sources and evidence
+
+Every value a bat's card shows (forearm, body mass, each call parameter, the
+inferred call range, diet, countries) is listed in the card's **Sources &
+evidence** panel. Each value shows its source with a link, where in the source
+it is printed (page, table or file row), the text the source printed, and a
+link to the row this project transcribed. It also carries a status:
+
+- found at link: an automated check found the printed value on the page the link opens
+- cited: the source and the place in it are named, but the value is not machine-checked
+- index link, no page or table, not at link, unpublished, no link: how far
+  the value falls short of that
+
+A value read from a Plazi treatment (HMW 9 and journal articles) links to that
+species' own treatment, with the printed figure highlighted (`#:~:text=`).
+The panel ranks values from best evidence to worst and offers a CSV or JSON
+download per species.
+
+`uv run data/build_claims.py --check --page-export` builds it from the same rows
+the cards are built from. It writes `data/evidence/index.json` (the sources, and
+the SHA-256 of each species file) and one small file per species, so the panel
+loads only the species opened. `--check` fetches the open Plazi and MDD pages,
+one worker per host, caching them under `data/raw/claims_fetch/`. The full
+ledger (`data/claims/claims.csv`, and a readable report with `--report`) is
+regenerated on demand and not tracked. `validate_release.py` checks every
+species file against the index. With the local server on port 8000, `node
+data/test_evidence_browser.cjs` checks the panel on desktop and phone: what it
+loads, its ranking, the treatment links and the CSV download.
 
 ## The marine mammal pages
 
