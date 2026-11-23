@@ -3662,8 +3662,11 @@ const PLAZI_PAGE = 'https://tb.plazi.org/GgServer/xhtml/';
 const PLAZI_TABLE_PAGE = 'http://table.plazi.org/id/';
 function luTreatmentURL(r){
   // '-' is syntax inside a text fragment, so it is escaped too
+  // a figure a table prints more than once is picked by the cells around it:
+  // pp is the previous cell (prefix-,), ps the next one (,-suffix)
+  const term = t=>encodeURIComponent(t).replace(/-/g,'%2D');
   return (r.pt ? PLAZI_PAGE+r.pt : PLAZI_TABLE_PAGE+r.tt)+
-    (r.ph ? '#:~:text='+encodeURIComponent(r.ph).replace(/-/g,'%2D') : '');
+    (r.ph ? '#:~:text='+(r.pp ? term(r.pp)+'-,' : '')+term(r.ph)+(r.ps ? ',-'+term(r.ps) : '') : '');
 }
 function luSizeRecRef(r){
   if(!r.pt && !r.tt) return luSizeRef(r.s);

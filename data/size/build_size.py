@@ -66,6 +66,7 @@ from size_lib import (  # noqa: E402
     TRAITS,
     highlight_text,
     plazi_table,
+    plazi_table_context,
     plazi_treatment,
 )
 
@@ -336,6 +337,12 @@ def main() -> None:
                     printed = highlight_text(r["verbatim_value"])
                     if printed:
                         rec["ph"] = printed
+                        # the cells around a figure a table prints more than once
+                        prefix, suffix = plazi_table_context(r["locator"]) if table else ("", "")
+                        if prefix:
+                            rec["pp"] = prefix
+                        if suffix:
+                            rec["ps"] = suffix
                 recs.append(rec)
             h["r"] = recs
             entry[SHORT_TRAIT[trait]] = h
