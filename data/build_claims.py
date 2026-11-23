@@ -1,7 +1,8 @@
 """Build the evidence ledger: one row for every value a species card shows.
 
 The ledger answers, for each bat, "where does this come from?" -- for every
-forearm, body mass, call parameter, diet guild and country on the card it names
+forearm, body mass, call parameter, diet guild, hunting strategy, foraging space
+and country on the card it names
 the source, the link a reader can follow, where in the source the value is
 printed (page, table, file row), what the source printed verbatim, and how far
 the claim can be checked from the link.
@@ -13,6 +14,7 @@ code, so a value cannot appear on a card without appearing here:
     calls  data/calls/<ref>.csv      via build_calls.load_rows / reassign_by_locality
            plus legacy prose entries and genus/family inference (calls.json)
     diet   data/chiroptera_diet.json (EltonTraits 1.0)
+    forage data/chiroptera_foraging.json (AfroBaT; HMW 9 Food and Feeding)
     range  MDD countryDistribution + data/gbif_country_supplement.json
 
 Each claim gets a status. Without --check it says what the link can do; with
@@ -37,6 +39,7 @@ Writes data/claims/claims.json and data/claims/claims.csv (or --out-dir).
 """
 import argparse
 import csv
+import hashlib
 import html
 import json
 import re
@@ -46,6 +49,7 @@ import unicodedata
 import urllib.parse
 import urllib.request
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
@@ -70,13 +74,15 @@ TAXONOMY = DATA / "chiroptera_taxonomy.json"
 HISTORY = DATA / "chiroptera_name_history.json"
 CALLS_EXPORT = DATA / "calls" / "exports" / "calls.json"
 DIET = DATA / "chiroptera_diet.json"
+FORAGING = DATA / "chiroptera_foraging.json"
+AFROBAT_DATA = "https://doi.org/10.6084/m9.figshare.23587260.v1"
 GBIF_SUPPLEMENT = DATA / "gbif_country_supplement.json"
 DANISH = DATA / "danish_names.json"
 GBIF_CACHE = DATA / "raw" / "gbif_country_cache.json"      # local only (data/raw is ignored)
 GBIF_COUNTRIES = DATA / "raw" / "gbif_country_enum.json"   # local only
 FETCH_CACHE = DATA / "raw" / "claims_fetch"                # pages fetched by --check
 OUT_DIR = DATA / "claims"
-PAGE_EXPORT = DATA / "evidence.json"                       # read by the species card
+PAGE_EXPORT = DATA / "evidence"                            # read by the species card
 
 ELTONTRAITS_DATA = "https://doi.org/10.6084/m9.figshare.c.3306933.v1"
 ARTICLE_DOI = re.compile(r"https://doi\.org/\S+$")
@@ -368,6 +374,55 @@ def diet_claims(species: list, sources: dict) -> dict:
     return out
 
 
+def foraging_claims(species: list, sources: dict) -> dict:
+    """One claim per hunting strategy and foraging space a source gives a species."""
+    data = json.loads(FORAGING.read_text(encoding="utf-8"))
+    meta = data["_meta"]
+    labels = {"m": meta["modes"], "h": meta["spaces"]}
+    items = {"m": "hunting strategy", "h": "foraging space"}
+    afro = meta["sources"]["afrobat"]
+    sources.setdefault("afrobat-2023", {
+        "id": "afrobat-2023", "label": "AfroBaT", "type": "dataset", "citation": afro["citation"],
+        "doi": afro["doi"], "url": AFROBAT_DATA, "licence": afro["licence"], "link_scope": "dataset"})
+    columns = {"haw": "Hawking", "trw": "Trawling", "gle": "Gleaning", "per": "Flycatching",
+               "hov": "Hovering", "lnd": "Perching", "ope": "Open", "edg": "Clutter_Edge", "nar": "Clutter"}
+    level_word = {2: "typical", 1: "possible but not usual"}
+    out = defaultdict(list)
+    for s in species:
+        for rec in data["species"].get(s["sciName"].replace("_", " "), []):
+            split = " (published under the name before the split)" if rec.get("b") == "p" else ""
+            for trait in ("m", "h"):
+                for code, (level, flags, idx) in rec[trait].items():
+                    value = f"{labels[trait][code]} ({level_word[level]})"
+                    if rec["r"] == "afrobat":
+                        table = "feeding_strategy" if trait == "m" else "foraging_habitat"
+                        c = claim(section="foraging", item=items[trait], value=value,
+                                  basis="compiled" + split, source="afrobat-2023", link=AFROBAT_DATA,
+                                  locator=f"AfroBaT pre-imputation dataset, AfroBaT_{table}.csv, "
+                                          f"row {rec['n']}, column {columns[code]} = {level}",
+                                  verbatim=f"{columns[code]} = {level}")
+                        judge(c, sources)
+                    else:
+                        quotes = [rec["t"][i] for i in idx]
+                        needle = " ".join(quotes[0].split()[:8]) if quotes else ""
+                        page = PLAZI_PAGE.format(rec["d"])
+                        basis = "read from the text" + split
+                        if "h" in flags:
+                            basis += "; the source hedges (probably, likely)"
+                        if "i" in flags:
+                            basis += "; the source infers it from related species or from wing shape"
+                        c = claim(section="foraging", item=items[trait], value=value, basis=basis,
+                                  source="hmw-2019", link=page,
+                                  deep_link=page + text_fragment(needle) if needle else "", highlight=needle,
+                                  locator=f"p. {rec['p']}, Food and Feeding; Plazi treatment {rec['d']}",
+                                  verbatim=" | ".join(quotes))
+                        judge(c, sources)
+                        c["issues"].append("coded by this project from the sentence(s) quoted; "
+                                           "the source does not use these category names")
+                    out[s["id"]].append(c)
+    return out
+
+
 def range_claims(species: list, sources: dict, meta: dict) -> dict:
     supplement = json.loads(GBIF_SUPPLEMENT.read_text(encoding="utf-8"))
     danish = json.loads(DANISH.read_text(encoding="utf-8"))
@@ -423,6 +478,7 @@ def _norm(text: str) -> str:
 # ---------------------------------------------------------------- --check
 
 _FAILED: set[str] = set()
+_FETCHED: list[str] = []
 
 
 def fetch_text(url: str, retries: int = 4) -> str | None:
@@ -451,6 +507,9 @@ def fetch_text(url: str, retries: int = 4) -> str | None:
             time.sleep(2 * (attempt + 1))
     text = html.unescape(re.sub(r"<[^>]+>", " ", raw))
     path.write_text(text, encoding="utf-8")
+    _FETCHED.append(page_url)
+    if len(_FETCHED) % 100 == 0:
+        print(f"  fetched {len(_FETCHED)} pages ({len(_FAILED)} failed)", flush=True)
     time.sleep(0.5)  # be polite to Plazi and MDD
     return text
 
@@ -460,8 +519,24 @@ def _flat(text: str) -> str:
     return re.sub(r"\s+", "", text.replace("–", "-").replace("—", "-")).lower()
 
 
+def prefetch(claims: dict) -> None:
+    """Fetch every page --check needs, one worker per host: Plazi and MDD are
+    different servers, so this halves the run without loading either harder."""
+    by_host = defaultdict(list)
+    for items in claims.values():
+        for c in items:
+            url = c["deep_link"].split("#")[0]
+            if any(h in url for h in ("tb.plazi.org", "table.plazi.org", "mammaldiversity.org/taxon/")):
+                by_host[urllib.parse.urlparse(url).netloc].append(url)
+    queues = [list(dict.fromkeys(urls)) for urls in by_host.values()]
+    print(f"  checking {sum(map(len, queues))} pages on {len(queues)} hosts", flush=True)
+    with ThreadPoolExecutor(max_workers=len(queues) or 1) as pool:
+        list(pool.map(lambda urls: [fetch_text(u) for u in urls], queues))
+
+
 def check(claims: dict) -> None:
     """Look for each claim's printed text on the open page its deep link opens."""
+    prefetch(claims)
     for items in claims.values():
         for c in items:
             url = c["deep_link"]
@@ -521,11 +596,17 @@ PAGE_FIELDS = ["section", "item", "value", "basis", "role", "status", "source", 
                "deep_link", "locator", "verbatim", "row", "issues", "checked_on"]
 
 
-def page_export(species: list, claims: dict, sources: dict, path: Path, scope: str, checked: bool) -> None:
-    """The compact file the species card's "Sources & evidence" panel reads.
+def page_export(species: list, claims: dict, sources: dict, out: Path, scope: str, checked: bool) -> None:
+    """The files the species card's "Sources & evidence" panel reads.
 
-    Each source is written once; each claim is an array in PAGE_FIELDS order,
-    with its link left empty when it is the source's own link."""
+    out/index.json holds every source once, the build's details and the
+    SHA-256 of each species file; out/<mdd id>.json holds that species' claims,
+    each an array in PAGE_FIELDS order with its link left empty when it is the
+    source's own link. A card fetches the index once and one small file per
+    species opened, so the panel never loads the whole ledger. Only a build of
+    every species may replace the folder; a partial one would orphan the rest."""
+    if scope != "all species" and out == PAGE_EXPORT:
+        sys.exit("build_claims: --page-export into data/evidence needs every species (drop --country)")
     used = {c["source"] for items in claims.values() for c in items}
     keep = ("label", "url", "citation", "type", "licence", "link_scope", "access_note")
     out_sources = {rid: {k: sources[rid][k] for k in keep if sources[rid].get(k)}
@@ -540,14 +621,27 @@ def page_export(species: list, claims: dict, sources: dict, path: Path, scope: s
                   "checked_on": c.get("checked_on", "")}
         return [values.get(k, "") for k in PAGE_FIELDS]
 
-    payload = {
+    out.mkdir(parents=True, exist_ok=True)
+    digests, total = {}, 0
+    for s in species:
+        body = json.dumps({"id": s["id"], "claims": [row(c) for c in claims.get(s["id"], [])]},
+                          ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        (out / f"{s['id']}.json").write_bytes(body)
+        digests[s["id"]] = hashlib.sha256(body).hexdigest()
+        total += len(body)
+    for stale in out.glob("*.json"):
+        if stale.stem not in digests and stale.name != "index.json":
+            stale.unlink()
+    index = {
         "_meta": {"built": date.today().isoformat(), "builder": "data/build_claims.py", "scope": scope,
-                  "checked": checked, "fields": PAGE_FIELDS, "statuses": STATUS_ORDER},
+                  "checked": checked, "fields": PAGE_FIELDS, "statuses": STATUS_ORDER,
+                  "claims": sum(len(claims.get(s["id"], [])) for s in species)},
         "sources": out_sources,
-        "species": {s["id"]: [row(c) for c in claims.get(s["id"], [])] for s in species},
+        "species": digests,
     }
-    path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"  page export {path} ({path.stat().st_size // 1024} KB)")
+    (out / "index.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"  page export {out}: index {(out / 'index.json').stat().st_size // 1024} KB, "
+          f"{len(digests)} species files, {total // 1024} KB in all")
 
 
 def report(species: list, claims: dict, sources: dict, path: Path, scope: str) -> None:
@@ -621,7 +715,7 @@ def main() -> None:
     parser.add_argument("--out-dir", type=Path, default=OUT_DIR)
     parser.add_argument("--report", type=Path, help="also write a readable Markdown ledger here")
     parser.add_argument("--page-export", type=Path, nargs="?", const=PAGE_EXPORT,
-                        help=f"also write the species card's evidence file (default {PAGE_EXPORT.name})")
+                        help=f"also write the species card's evidence files (default data/{PAGE_EXPORT.name}/)")
     parser.add_argument("--check", action="store_true",
                         help="fetch the open per-species pages (Plazi, MDD) and look for each value")
     args = parser.parse_args()
@@ -643,7 +737,8 @@ def main() -> None:
     measured_calls = call_claims(ids, sources)
     for part in (size_claims(ids, sources), measured_calls,
                  call_page_claims(species, sources, measured_calls),
-                 diet_claims(species, sources), range_claims(species, sources, taxonomy["_meta"])):
+                 diet_claims(species, sources), foraging_claims(species, sources),
+                 range_claims(species, sources, taxonomy["_meta"])):
         for mdd_id, items in part.items():
             claims[mdd_id].extend(items)
     if args.check:

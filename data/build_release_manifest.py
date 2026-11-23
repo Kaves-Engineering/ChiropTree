@@ -9,7 +9,7 @@ HERE = Path(__file__).parent
 OUT = HERE / "release.json"
 FILES = (
     "chiroptera_taxonomy.json", "chiroptera_name_history.json", "chiroptera_body_size.json",
-    "chiroptera_diet.json",
+    "chiroptera_diet.json", "chiroptera_foraging.json",
     "marine_mammal_taxonomy.json",
     "call_measurements.json", "danish_names.json", "marine_mammal_danish_names.json",
     "gbif_country_supplement.json", "marine_mammal_gbif_country_supplement.json",
@@ -17,6 +17,9 @@ FILES = (
     "bird_taxonomy.json", "bird_danish_names.json",
     "dinosaur_taxonomy.json", "dinosaur_images.json",
     "calls/exports/calls.json",
+    # Sources & evidence: the index holds the SHA-256 of every species file,
+    # which validate_release.py checks.
+    "evidence/index.json",
     # Family-level inference: sanity-checks imports, and fills the card for
     # species with no measurement (labelled as inference, never as measurement).
     # expected_ranges.csv is check-only. Pinned so a release records exactly

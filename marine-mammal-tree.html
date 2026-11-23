@@ -514,6 +514,28 @@ footer a:hover{color:var(--ochre)}
 .lu-row .lu-was{color:var(--line-text)}
 .lu-row .lu-was i{font-family:var(--display)}
 
+/* foraging: hunting strategy and foraging space, after Denzinger & Schnitzler (2013) */
+.lu-foraging{margin-top:20px}
+.lu-for-list{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;font-size:0.875rem;line-height:1.45}
+.lu-for-list dt{color:var(--muted);white-space:nowrap}
+.lu-for-list dd{margin:0;display:flex;flex-wrap:wrap;gap:6px 14px}
+.lu-for-item{color:var(--text)}
+.lu-for-item b{font-weight:500}
+.lu-for-item .q{margin-left:5px;font-family:var(--mono);font-size:0.6875rem;color:var(--line-text)}
+.lu-for-item.minor b{font-weight:400;color:var(--muted)}
+.lu-for-none{color:var(--muted)}
+.lu-foraging details{margin-top:10px}
+.lu-foraging details>summary{cursor:pointer;font-size:0.78125rem;color:var(--line-text);padding:2px 0}
+.lu-foraging details[open]>summary{margin-bottom:6px}
+.lu-for-quotes{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:0.8125rem;line-height:1.5;color:var(--muted)}
+.lu-for-quotes q{color:var(--text)}
+.lu-for-quotes .codes{display:block;font-family:var(--mono);font-size:0.6875rem;color:var(--line-text)}
+.lu-for-defs{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:0.8125rem;line-height:1.45}
+.lu-for-defs dt{color:var(--text);white-space:nowrap}
+.lu-for-defs dd{margin:0;color:var(--muted)}
+.lu-foraging a{color:var(--line)}
+@media (max-width:480px){ .lu-for-list,.lu-for-defs{grid-template-columns:1fr;gap:2px 0} .lu-for-list dd{margin-bottom:6px} .lu-for-defs dd{margin-bottom:4px} }
+
 /* body size: forearm first, mass second, each on a log scale of all bats */
 .lu-size{margin-top:20px}
 .lu-size-trait{padding:2px 0 14px}
@@ -1388,6 +1410,14 @@ body.has-cmp{padding-bottom:84px}
           </div>
           <div class="plot-dim-body" id="pf-body-diet"></div>
         </fieldset>
+        <fieldset class="plot-dim" data-dim="space">
+          <legend><span class="plot-dim-name">Foraging space</span> <span class="plot-dim-sum" id="pf-sum-space"></span></legend>
+          <div class="plot-dim-acts">
+            <button type="button" class="plot-link" id="pf-space-all" data-act="all">All</button>
+            <button type="button" class="plot-link" id="pf-space-none" data-act="none">None</button>
+          </div>
+          <div class="plot-dim-body" id="pf-body-space"></div>
+        </fieldset>
       </div>
     </details>
     <ul class="plot-key" id="plot-key" aria-label="Marker key"></ul>
@@ -1408,14 +1438,15 @@ body.has-cmp{padding-bottom:84px}
         <li>Where a source gives peak frequency only as a range (<span id="plot-n-range">0</span> species), the mark is a vertical bar over that range.</li>
         <li>Colour marks five groups of related families, with grey for the few left over; each family also has its own marker shape, listed in the key above the plot. Horseshoe and leaf-nosed bats (vermilion) use long constant-frequency calls and sit well above other bats of the same size. The commonest families are drawn first, so the rarer ones stay visible on top. Point at a filter chip to pick out its species. Switch the marks to <strong>Diet</strong> and both colour and shape show the main food instead, each diet with its own marker.</li>
         <li><strong>Diet</strong> lists every food group making up at least 30% of the diet in EltonTraits 1.0 (Wilman et al. 2014), so a bat that eats several foods counts under each of them, and the diet filter keeps it while any of its foods is ticked. Marked by diet, it is drawn with one overlapping marker per food. EltonTraits has no blood category, so the three vampire bats are set to blood. A species EltonTraits does not list takes its genus's foods only when every listed species of the genus agrees, and the record says so.</li>
+        <li><strong>Foraging space</strong> follows the bat guilds of Denzinger &amp; Schnitzler (2013). <em>Open space</em> is high and far from vegetation, <em>edge space</em> is along vegetation edges, in gaps and low over water, and <em>narrow space</em> is inside clutter. Open-space bats tend to call lower than narrow-space bats of the same size. A species counts in each space a source calls typical for it, or, when none is called typical, in each space it uses occasionally. The filter keeps it while any of its spaces is ticked. The spaces come from AfroBaT (African bats) and the Food and Feeding text of HMW vol. 9; most species have no record yet and are listed as <em>not described</em>. Nothing is filled in from the genus.</li>
       </ul>
-      <p>Sources: forearm from <code>data/chiroptera_body_size.json</code>, calls from <code>data/calls/exports/calls.json</code>, diet from <code>data/chiroptera_diet.json</code>; each record lists the original references.</p>
+      <p>Sources: forearm from <code>data/chiroptera_body_size.json</code>, calls from <code>data/calls/exports/calls.json</code>, diet from <code>data/chiroptera_diet.json</code>, foraging space from <code>data/chiroptera_foraging.json</code>; each record lists the original references.</p>
     </details>
     <details class="plot-more" id="plot-table-box">
       <summary>Data table <span id="plot-table-count"></span></summary>
       <div class="plot-table-wrap" tabindex="0" role="region" aria-label="Plotted species">
         <table class="plot-table">
-          <thead><tr><th scope="col">Species</th><th scope="col">Family</th><th scope="col">Tribe</th><th scope="col">Diet</th><th scope="col" class="r">Forearm (mm)</th><th scope="col" class="r">Peak (kHz)</th><th scope="col">Source</th></tr></thead>
+          <thead><tr><th scope="col">Species</th><th scope="col">Family</th><th scope="col">Tribe</th><th scope="col">Diet</th><th scope="col">Space</th><th scope="col" class="r">Forearm (mm)</th><th scope="col" class="r">Peak (kHz)</th><th scope="col">Source</th></tr></thead>
           <tbody id="plot-tbody"></tbody>
         </table>
       </div>
@@ -3131,6 +3162,7 @@ function luLoadSize(){
     luState.sizeSorted = sorted;
     luState.size = data;
     refresh();
+    luRefreshForaging();   // its diet row comes with the size data
     plotDataReady();
     if(cmpDialog.open) cmpRenderDialog();
   }).catch(err=>{
@@ -3141,18 +3173,130 @@ function luLoadSize(){
 }
 
 /* =========================================================
-   Sources & evidence — every value the card shows, one line each
-   data/evidence.json is written by data/build_claims.py from the same rows
-   the size and call sections are built from. It is only fetched when a
-   reader opens the panel: it is large, and most visits never need it.
+   FORAGING — how the bat hunts and in what space, after the bat guilds of
+   Denzinger & Schnitzler (2013). data/chiroptera_foraging.json is built by
+   data/build_foraging.py from AfroBaT (coded per species, African bats) and
+   the Food and Feeding text of HMW vol. 9, read sentence by sentence; every
+   HMW code keeps the sentence it was read from, shown here and linked to the
+   treatment at Plazi. A species no source describes says so: nothing is
+   filled in from its genus. Fetched after the taxonomy, like the size data.
    ========================================================= */
-const EVIDENCE_URL = SIZE_URL ? 'data/evidence.json' : null;
+const FORAGING_URL = SIZE_URL ? 'data/chiroptera_foraging.json' : null;
+const FOR_MODE_ORDER = ['haw','trw','gle','per','hov','lnd'];
+const FOR_SPACE_ORDER = ['ope','edg','nar'];
+const FOR_PLAZI = 'https://tb.plazi.org/GgServer/xhtml/';
+const forFragment = text=>'#:~:text='+encodeURIComponent(text).replace(/-/g,'%2D');
+
+function luLoadForaging(){
+  if(!FORAGING_URL || luState.foraging || luState.foragingLoading) return;
+  luState.foragingLoading = true;
+  bundled('d-foraging', FORAGING_URL).then(data=>{
+    luState.foraging = data;
+    luRefreshForaging();
+    if(plotState.points) plotDataReady();   // the plot was drawn first: give its points their spaces
+  }).catch(err=>{
+    luState.foragingError = err.message;
+    luRefreshForaging();
+    if(plotState.points) plotBuildFamilies();
+  });
+}
+
+function luRefreshForaging(){
+  document.querySelectorAll('.lu-foraging[data-sci]').forEach(section=>{
+    const s = luState.byName[section.dataset.sci.toLowerCase()];
+    section.outerHTML = s ? luForagingHTML(s) : '';
+  });
+}
+
+/* Every source's codes for one trait, merged: the highest level any source
+   gives, and hedged or inferred only when every source giving it says so. */
+function forMerge(recs, trait, order){
+  const merged = {};
+  recs.forEach(r=>Object.entries(r[trait]||{}).forEach(([k, [lv, fl]])=>{
+    const o = merged[k] || (merged[k] = {k, lv:0, fl:null});
+    o.lv = Math.max(o.lv, lv);
+    o.fl = o.fl===null ? fl : [...o.fl].filter(f=>fl.includes(f)).join('');
+  }));
+  return Object.values(merged).sort((a,b)=>b.lv-a.lv || order.indexOf(a.k)-order.indexOf(b.k));
+}
+
+function forItemsHTML(items, labels, notes){
+  if(!items.length) return '<span class="lu-for-none">not described</span>';
+  return items.map(o=>{
+    const q = [o.lv===1 ? 'occasional' : '', o.fl.includes('h') ? 'probably' : '', o.fl.includes('i') ? 'inferred' : '']
+      .filter(Boolean).join(' · ');
+    return '<span class="lu-for-item'+(o.lv===1 ? ' minor' : '')+'" title="'+luEsc(notes[o.k])+'"><b>'+luEsc(labels[o.k])+'</b>'+
+      (q ? '<span class="q">'+q+'</span>' : '')+'</span>';
+  }).join('');
+}
+
+function luForagingHTML(s){
+  if(!FORAGING_URL || luState.foragingError) return '';
+  const bin = luNiceName(s.sciName);
+  const open = '<section class="lu-section lu-foraging" data-sci="'+luEsc(bin)+'"><h4>Foraging</h4>';
+  if(!luState.foraging) return open+'<p class="lu-note">Loading foraging data…</p></section>';
+  const meta = luState.foraging._meta;
+  const recs = luState.foraging.species[bin] || [];
+  const modes = forMerge(recs, 'm', FOR_MODE_ORDER), spaces = forMerge(recs, 'h', FOR_SPACE_ORDER);
+  const diet = luState.diet && luState.diet.species[bin];
+  const dietRow = diet ? '<dt>Diet</dt><dd>'+diet.g.map(g=>'<span class="lu-for-item"><b>'+
+    luEsc(luState.diet._meta.guilds[g])+'</b></span>').join('')+'</dd>' : '';
+
+  let html = open;
+  if(!recs.length){
+    html += (dietRow ? '<dl class="lu-for-list">'+dietRow+'</dl>' : '')+
+      '<p class="lu-note">No source describes how this species hunts or where it forages yet. '+
+      'Close relatives can forage quite differently, so nothing is filled in from the genus.</p>';
+  } else {
+    html += '<dl class="lu-for-list">'+
+      '<dt>Hunting</dt><dd>'+forItemsHTML(modes, meta.modes, meta.mode_notes)+'</dd>'+
+      '<dt>Space</dt><dd>'+forItemsHTML(spaces, meta.spaces, meta.space_notes)+'</dd>'+
+      dietRow+'</dl>';
+    // the sentences each HMW code was read from, each linked to the treatment with it highlighted
+    const hmw = recs.find(r=>r.r==='hmw');
+    if(hmw && hmw.t.length){
+      const codesOf = i=>[...Object.entries(hmw.m).filter(([,v])=>v[2].includes(i)).map(([k])=>meta.modes[k]),
+                          ...Object.entries(hmw.h).filter(([,v])=>v[2].includes(i)).map(([k])=>meta.spaces[k])];
+      html += '<details><summary>What HMW vol. 9 says ('+hmw.t.length+' sentence'+(hmw.t.length===1?'':'s')+')</summary>'+
+        '<ul class="lu-for-quotes">'+hmw.t.map((t, i)=>{
+          const href = FOR_PLAZI+encodeURIComponent(hmw.d)+forFragment(t.split(/\s+/).slice(0, 8).join(' '));
+          return '<li><q>'+luEsc(t)+'</q> <a href="'+luEsc(href)+'" target="_blank" rel="noopener" '+
+            'aria-label="Open this sentence at Plazi">p. '+luEsc(hmw.p)+'</a>'+
+            '<span class="codes">read as: '+luEsc(codesOf(i).join(', '))+'</span></li>';
+        }).join('')+'</ul></details>';
+    }
+    const shown = [...modes.map(o=>[meta.modes[o.k], meta.mode_notes[o.k]]), ...spaces.map(o=>[meta.spaces[o.k], meta.space_notes[o.k]])];
+    html += '<details><summary>What these mean</summary><dl class="lu-for-defs">'+
+      shown.map(([label, note])=>'<dt>'+luEsc(label)+'</dt><dd>'+luEsc(note)+'</dd>').join('')+
+      '<dt>occasional</dt><dd>possible, but not what it usually does</dd>'+
+      '<dt>probably</dt><dd>the source hedges</dd>'+
+      '<dt>inferred</dt><dd>the source reasons from related species or wing shape, not from this species</dd></dl></details>';
+  }
+  const used = new Set(recs.map(r=>r.r));
+  const split = recs.some(r=>r.b==='p') ? ' Described under the name before the species was split.' : '';
+  html += '<p class="lu-src">'+
+    (used.has('afrobat') ? '<a href="https://doi.org/'+luEsc(meta.sources.afrobat.doi)+'" target="_blank" rel="noopener">AfroBaT</a> (African bats, coded per species) · ' : '')+
+    (used.has('hmw') ? 'HMW vol. 9, Food and Feeding, read by this project · ' : '')+
+    'Categories after <a href="https://doi.org/10.3389/fphys.2013.00164" target="_blank" rel="noopener">Denzinger &amp; Schnitzler 2013</a>.'+
+    split+(dietRow ? ' Diet: EltonTraits 1.0.' : '')+'</p></section>';
+  return html;
+}
+
+/* =========================================================
+   Sources & evidence — every value the card shows, one line each
+   data/evidence/ is written by data/build_claims.py from the same rows the
+   size and call sections are built from: index.json (the sources, once) and
+   one small file per species. Nothing is fetched until a reader opens the
+   panel, and then only the index and that species' file.
+   ========================================================= */
+const EVIDENCE_URL = SIZE_URL ? 'data/evidence/' : null;
 const EV_SECTIONS = [
   ['forearm_length', 'Forearm length'],
   ['body_mass', 'Body mass'],
   ['echolocation', 'Echolocation'],
   ['echolocation (inferred)', 'Echolocation, inferred'],
   ['diet', 'Diet'],
+  ['foraging', 'Foraging'],
   ['distribution', 'Distribution'],
 ];
 // status -> [label, tone, what it means]
@@ -3172,19 +3316,28 @@ const EV_RANK = ['located','cited','generic_link','no_locator','not_found','unpu
 const evRank = c=>{ const i = EV_RANK.indexOf(c.status); return i<0 ? EV_RANK.length : i; };
 const EV_REPO = 'https://github.com/Kaves-Engineering/ChiropTree/blob/master/data/';
 
-function luLoadEvidence(){
-  if(!luState.evidencePromise){
-    luState.evidencePromise = bundled('d-evidence', EVIDENCE_URL).then(data=>{
-      const f = data._meta.fields;
-      // arrays -> objects once, so the renderer can read fields by name
-      Object.keys(data.species).forEach(id=>{
-        data.species[id] = data.species[id].map(row=>Object.fromEntries(f.map((k,i)=>[k, row[i]])));
-      });
-      return data;
-    });
-    luState.evidencePromise.catch(()=>{ luState.evidencePromise = null; });
+// Resolves to {_meta, sources, species:{[id]: claims}, covers:{[id]: sha}}
+// holding every species loaded so far, including the one asked for.
+function luLoadEvidence(id){
+  if(!luState.evidenceIndex){
+    luState.evidenceIndex = bundled('d-evidence', EVIDENCE_URL+'index.json').then(index=>({
+      _meta:index._meta, sources:index.sources, covers:index.species, species:{}, pending:{}
+    }));
+    luState.evidenceIndex.catch(()=>{ luState.evidenceIndex = null; });
   }
-  return luState.evidencePromise;
+  return luState.evidenceIndex.then(data=>{
+    if(!id || !data.covers[id] || data.species[id]) return data;
+    if(!data.pending[id]){
+      data.pending[id] = bundled('d-evidence-'+id, EVIDENCE_URL+encodeURIComponent(id)+'.json').then(file=>{
+        const f = data._meta.fields;
+        // arrays -> objects once, so the renderer can read fields by name
+        data.species[id] = file.claims.map(row=>Object.fromEntries(f.map((k,i)=>[k, row[i]])));
+        return data;
+      });
+      data.pending[id].catch(()=>{ delete data.pending[id]; });
+    }
+    return data.pending[id];
+  });
 }
 
 function luEvidenceHTML(s){
@@ -3223,9 +3376,11 @@ function luEvClaimHTML(c, source){
 }
 
 function luEvidenceBody(data, id, binomial){
-  const claims = data.species[id];
-  if(!claims) return '<p class="lu-note">The evidence list does not cover this species yet. This preview covers: '+
-    luEsc(data._meta.scope)+'.</p>';
+  // only the sections this card shows: the ledger may already carry a section
+  // (a new trait) before the card has a place for it
+  const shown = new Set(EV_SECTIONS.map(([key])=>key));
+  const claims = data.species[id] && data.species[id].filter(c=>shown.has(c.section));
+  if(!claims) return '<p class="lu-note">The evidence list does not cover this species yet.</p>';
   if(!claims.length) return '<p class="lu-note">No value on this card has a source yet.</p>';
   const count = st=>claims.filter(c=>c.status===st).length;
   const sourceCount = new Set(claims.map(c=>c.source)).size;
@@ -3289,7 +3444,7 @@ document.addEventListener('toggle', e=>{
   const section = det.closest('.lu-evidence');
   const body = det.querySelector('.lu-ev-body');
   const s = luState.species.find(x=>x.id===section.dataset.id);
-  luLoadEvidence().then(data=>{
+  luLoadEvidence(section.dataset.id).then(data=>{
     body.innerHTML = luEvidenceBody(data, section.dataset.id, s ? luNiceName(s.sciName) : section.dataset.id);
     det.dataset.filled = '1';
   }).catch(err=>{
@@ -3300,8 +3455,9 @@ document.addEventListener('toggle', e=>{
 document.addEventListener('click', e=>{
   const btn = e.target.closest('.lu-ev-dl');
   if(!btn) return;
-  luLoadEvidence().then(data=>{
-    const claims = (data.species[btn.dataset.id]||[]).map(c=>({...c, source_label:(data.sources[c.source]||{}).label||c.source,
+  luLoadEvidence(btn.dataset.id).then(data=>{
+    const shown = new Set(EV_SECTIONS.map(([key])=>key));
+    const claims = (data.species[btn.dataset.id]||[]).filter(c=>shown.has(c.section)).map(c=>({...c, source_label:(data.sources[c.source]||{}).label||c.source,
       source_url:(data.sources[c.source]||{}).url||'', source_citation:(data.sources[c.source]||{}).citation||''}));
     let text, type;
     if(btn.dataset.fmt==='json'){
@@ -3368,6 +3524,7 @@ Promise.all([
   cmpReady();
   luLoadHistory();
   luLoadSize();
+  luLoadForaging();
 }).catch(err=>{
   luState.error = err.message;
 });
@@ -4556,6 +4713,7 @@ function luDetailHTML(s, compact){
         luLocalityHTML(s.id, directCall, bin)+(directCall ? '' : luCallSearchHTML(s.id))+'</section>'+
     '</div>'+
     luSizeHTML(s)+
+    luForagingHTML(s)+
     luEvidenceHTML(s)+
     luHistoryHTML(s)+
     '<p class="lu-prov">Sources: '+sources.join(' · ')+'</p>';
@@ -5060,18 +5218,34 @@ const PLOT_DIET_ORDER = ['ins','fru','nec','ver','fis','blo',''];
 const PLOT_FOOD = {inv:'invertebrates', vend:'warm-blooded vertebrates', vect:'cold-blooded vertebrates', fish:'fish',
   vunk:'vertebrates', scav:'carrion', fruit:'fruit', nect:'nectar', seed:'seeds', plant:'other plant parts'};
 const PLOT_DIET_BASIS = {g:'from its genus', p:'from the species before it was split', r:'vampire bat'};
+/* Foraging space, from data/chiroptera_foraging.json (see FORAGING above). A
+   filter only: the marks keep their family or diet colours. */
+const PLOT_SPACE = {ope:'Open space', edg:'Edge space', nar:'Narrow space', '':'Not described'};
+const PLOT_SPACE_ORDER = ['ope','edg','nar',''];
+// the spaces a source calls typical; failing that, those it calls occasional
+function plotSpacesOf(name){
+  const recs = luState.foraging && luState.foraging.species[name];
+  if(!recs) return [];
+  const merged = forMerge(recs, 'h', FOR_SPACE_ORDER);
+  const typical = merged.filter(o=>o.lv===2);
+  return (typical.length ? typical : merged).map(o=>o.k);
+}
+function plotSpaceText(p){
+  if(!p.sps[0]) return 'Not described';
+  return plotSelList(p.sps.map(k=>PLOT_SPACE[k].toLowerCase())).replace(/^./, c=>c.toUpperCase());
+}
 
 /* Filters: one set of left-out values per dimension; a species is drawn only
    if none of its values is left out. Tribe keys are "Family|Tribe" (an empty
    tribe is a family's species with no tribe); families without tribes are
    untouched by the tribe filter. */
-const PLOT_DIMS = ['fam','tribe','genus','diet'];
+const PLOT_DIMS = ['fam','tribe','genus','diet','space'];
 let plotSetMarking = ()=>{};   // set once the controls are wired
-const PLOT_DIM_LABEL = {fam:'Families', tribe:'Tribes', genus:'Genera', diet:'Diets'};
+const PLOT_DIM_LABEL = {fam:'Families', tribe:'Tribes', genus:'Genera', diet:'Diets', space:'Foraging spaces'};
 const PLOT_KEY = 'chiroptera-plot';
 const plotState = {
   view:'tree', points:null, byName:{}, fams:[], famCounts:{},
-  ex:{fam:new Set(), tribe:new Set(), genus:new Set(), diet:new Set()}, find:'', genusOpen:false, emph:null, colour:'group',
+  ex:{fam:new Set(), tribe:new Set(), genus:new Set(), diet:new Set(), space:new Set()}, find:'', genusOpen:false, emph:null, colour:'group',
   log:true, spans:false, sel:null, hover:null, cursor:null, geo:[], order:[], estOnly:0, failed:false
 };
 try {
@@ -5197,6 +5371,7 @@ function plotBuildPoints(){
       n:name, c:s.mainCommonName||'', f:s.family, g:plotGroupOf(s.family), fa:fa.v, fak:fa.k||1,
       t:tribe, tk:s.family+'|'+tribe, gn:name.split(' ')[0],
       dts:diet ? [].concat(diet.g).filter(k=>PLOT_DIET[k]) : [], db:diet ? diet.b : '', dsh:diet ? diet.sh : null,
+      sps:plotSpacesOf(name),
       pk:fact.value_num, st:fact.statistic, d:fact.display, src:ref ? ref.label : fact.citation,
       ct:variant.label, sig:variant.signal_type||''
     };
@@ -5206,6 +5381,7 @@ function plotBuildPoints(){
     }
     p.dt = p.dts[0] || '';
     if(!p.dts.length) p.dts = [''];   // unknown is a diet value of its own
+    if(!p.sps.length) p.sps = [''];   // and "not described" a space of its own
     const o = variant.overview || {};
     if(o.low!=null && o.high!=null && o.derived_from==='min/max frequency'){ p.lo = o.low; p.hi = o.high; }
     points.push(p);
@@ -5224,12 +5400,14 @@ function plotBuildPoints(){
 
 /* The chips of each filter: [{label, items:[{v, html, n}]}], in the family order. */
 function plotDimValue(dim, p){
-  return dim==='fam' ? p.f : dim==='tribe' ? p.tk : dim==='genus' ? p.gn : p.dt;
+  return dim==='fam' ? p.f : dim==='tribe' ? p.tk : dim==='genus' ? p.gn : dim==='space' ? p.sps[0] : p.dt;
 }
-// every value a species has in a row: one, except a diet, where it is each food it eats
-function plotDimValues(dim, p){ return dim==='diet' ? p.dts : [plotDimValue(dim, p)]; }
+// every value a species has in a row: one, except a diet or a space, where it is each food or space it has
+function plotDimValues(dim, p){ return dim==='diet' ? p.dts : dim==='space' ? p.sps : [plotDimValue(dim, p)]; }
 // a species is left out by the diet row only when every food it eats is unticked
 function plotDietOut(p){ return p.dts.every(k=>plotState.ex.diet.has(k)); }
+// and by the space row only when every space it forages in is unticked
+function plotSpaceOut(p){ return p.sps.every(k=>plotState.ex.space.has(k)); }
 /* The filter rows cascade: a tribe is listed only while its family is ticked,
    a genus only while its family and (for tribed families) its tribe are. Each
    chip counts the species it would add given the other rows' choices. */
@@ -5237,13 +5415,14 @@ const PLOT_GENUS_FOLD = 30;   // more genera than this in reach stay folded unti
 function plotPassesExcept(p, dim){
   const ex = plotState.ex;
   return !((dim!=='fam' && ex.fam.has(p.f)) || (dim!=='genus' && ex.genus.has(p.gn)) || (dim!=='diet' && plotDietOut(p)) ||
-    (dim!=='tribe' && plotState.tribedFams.has(p.f) && ex.tribe.has(p.tk)));
+    (dim!=='space' && plotSpaceOut(p)) || (dim!=='tribe' && plotState.tribedFams.has(p.f) && ex.tribe.has(p.tk)));
 }
 function plotInScope(dim, p){
   const ex = plotState.ex;
   if(dim==='tribe') return plotState.tribedFams.has(p.f) && !ex.fam.has(p.f);
   if(dim==='genus') return !ex.fam.has(p.f) && !(plotState.tribedFams.has(p.f) && ex.tribe.has(p.tk));
   if(dim==='diet') return !!luState.diet;
+  if(dim==='space') return !!luState.foraging;
   return true;
 }
 // [{label, items:[{v, html, n}]}] for one row, in the family order
@@ -5265,6 +5444,10 @@ function plotDimGroups(dim, ignoreFind){
   if(dim==='diet'){
     return [{label:'Eats', items:PLOT_DIET_ORDER.filter(k=>famOf.has(k)).map(k=>item(k,
       plotDietSwatch(k, 14)+'<span>'+PLOT_DIET[k].label+'</span>'))}];
+  }
+  if(dim==='space'){
+    return [{label:'Forages in', items:PLOT_SPACE_ORDER.filter(k=>famOf.has(k)).map(k=>item(k,
+      '<span>'+PLOT_SPACE[k]+'</span>'))}];
   }
   const q = dim==='genus' && !ignoreFind ? plotState.find.trim().toLowerCase() : '';
   return plotState.fams.map(f=>({label:f, items:[...famOf.keys()]
@@ -5326,6 +5509,9 @@ function plotBuildFamilies(){
     let html = '', note = '';
     if(dim==='diet' && !luState.diet){
       note = 'The diet data did not load, so this filter and the diet colouring are off. Reload the page to try again.';
+    } else if(dim==='space' && !luState.foraging){
+      note = luState.foragingError ? 'The foraging data did not load, so this filter is off. Reload the page to try again.'
+        : 'Loading the foraging data…';
     } else if(dim==='tribe' && !listed){
       note = 'None of the ticked families is divided into tribes.';
     } else if(dim==='genus' && !listed){
@@ -5342,7 +5528,7 @@ function plotBuildFamilies(){
     }
     body.innerHTML = note ? '<p class="plot-dim-note">'+note+'</p>' : html;
     // the search stays usable while the list is folded; All/None need something listed
-    acts.querySelectorAll('[data-act="all"],[data-act="none"]').forEach(b=>{ b.hidden = !listed || (dim==='diet' && !luState.diet); });
+    acts.querySelectorAll('[data-act="all"],[data-act="none"]').forEach(b=>{ b.hidden = !listed || (dim==='diet' && !luState.diet) || (dim==='space' && !luState.foraging); });
     const ticked = groups.reduce((a, g)=>a+g.items.filter(it=>!plotState.ex[dim].has(it.v)).length, 0);
     document.getElementById('pf-sum-'+dim).textContent = !listed ? '' : ticked===listed ? 'all '+listed : ticked+' of '+listed;
   });
@@ -5354,11 +5540,13 @@ function plotBuildFamilies(){
 /* The selection line: for each row that is narrowed, what is still ticked.
    Rows left at "all" are not mentioned; a long list collapses to "all except"
    or a count, so the line stays one or two lines long. */
-const PLOT_SEL_NAMES = {fam:['Family','Families'], tribe:['Tribe','Tribes'], genus:['Genus','Genera'], diet:['Diet','Diets']};
+const PLOT_SEL_NAMES = {fam:['Family','Families'], tribe:['Tribe','Tribes'], genus:['Genus','Genera'], diet:['Diet','Diets'],
+  space:['Foraging space','Foraging spaces']};
 function plotSelName(dim, v){
   if(dim==='genus') return '<i>'+luEsc(v)+'</i>';
   if(dim==='tribe') return v.endsWith('|') ? luEsc(v.slice(0, -1))+' without a tribe' : luEsc(v.split('|')[1]);
   if(dim==='diet') return PLOT_DIET[v].label.toLowerCase();
+  if(dim==='space') return v ? PLOT_SPACE[v].toLowerCase() : 'space not described';
   return luEsc(v);
 }
 function plotSelList(names){
@@ -5380,7 +5568,7 @@ function plotSelectionHTML(){
     parts.push('<span class="k">'+(ticked.length===1 ? one : many)+'</span>'+text);
   });
   return parts.length ? parts.join('<span class="sep" aria-hidden="true">·</span>')
-    : 'All families, tribes, genera and diets';
+    : 'All families, tribes, genera, diets and foraging spaces';
 }
 
 function plotUpdateFamilyCount(){
@@ -5396,7 +5584,8 @@ function plotUpdateFamilyCount(){
    filter's "All" mode the bats from elsewhere are dimmed, as in the tree. */
 function plotPassesFilters(p){
   const ex = plotState.ex;
-  return !(ex.fam.has(p.f) || ex.genus.has(p.gn) || plotDietOut(p) || (plotState.tribedFams.has(p.f) && ex.tribe.has(p.tk)));
+  return !(ex.fam.has(p.f) || ex.genus.has(p.gn) || plotDietOut(p) || plotSpaceOut(p) ||
+    (plotState.tribedFams.has(p.f) && ex.tribe.has(p.tk)));
 }
 function plotIncluded(p){
   if(!plotPassesFilters(p)) return false;
@@ -5567,7 +5756,8 @@ function plotShowTip(g){
     (p.lo!=null ? '<dt>Call range</dt><dd>'+plotNum(p.lo)+'–'+plotNum(p.hi)+' kHz</dd>' : '')+
     '<dt>Call</dt><dd>'+luEsc(p.ct)+(p.sig ? ', '+luEsc(p.sig) : '')+'</dd>'+
     (p.t ? '<dt>Tribe</dt><dd>'+luEsc(p.t)+'</dd>' : '')+
-    '<dt>Diet</dt><dd>'+luEsc(plotDietText(p))+'</dd></dl>'+
+    '<dt>Diet</dt><dd>'+luEsc(plotDietText(p))+'</dd>'+
+    (luState.foraging ? '<dt>Space</dt><dd>'+luEsc(plotSpaceText(p))+'</dd>' : '')+'</dl>'+
     '<div class="t-src">Peak frequency: '+luEsc(p.src)+'</div>';
   plotTip.hidden = false;
   const k = plotChart.clientWidth / (+plotSvg.getAttribute('width') || 1);
@@ -5618,7 +5808,7 @@ function plotRenderTable(shown){
   if(!document.getElementById('plot-table-box').open) return;
   document.getElementById('plot-tbody').innerHTML = shown.map(p=>
     '<tr><td><button type="button" class="plot-row-btn" data-sci="'+luEsc(p.n)+'">'+luEsc(p.n)+'</button></td>'+
-    '<td>'+luEsc(p.f)+'</td><td>'+luEsc(p.t||'–')+'</td><td>'+p.dts.map(k=>PLOT_DIET[k].label).join(', ')+'</td><td class="r">'+plotNum(p.fa)+'</td><td class="r">'+luEsc(String(p.d).replace(' kHz',''))+'</td><td>'+luEsc(p.src)+'</td></tr>').join('');
+    '<td>'+luEsc(p.f)+'</td><td>'+luEsc(p.t||'–')+'</td><td>'+p.dts.map(k=>PLOT_DIET[k].label).join(', ')+'</td><td>'+(p.sps[0] ? p.sps.map(k=>PLOT_SPACE[k]).join(', ') : '–')+'</td><td class="r">'+plotNum(p.fa)+'</td><td class="r">'+luEsc(String(p.d).replace(' kHz',''))+'</td><td>'+luEsc(p.src)+'</td></tr>').join('');
 }
 
 /* the line in a record that links it to the plot (or back to the tree) */
