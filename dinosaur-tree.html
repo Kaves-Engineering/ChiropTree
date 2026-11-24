@@ -224,6 +224,9 @@ body{
     grid-column:2;grid-row:2;align-self:start;min-width:0;
     position:sticky;top:calc(var(--topbar-height) + 12px);
     max-height:calc(100dvh - var(--topbar-height) - 24px);overflow-y:auto;overscroll-behavior:contain;
+    /* room for the scrollbar is kept, so opening a row that makes the card
+       scroll does not narrow and reflow it */
+    scrollbar-gutter:stable;
   }
 }
 
@@ -441,6 +444,7 @@ footer a:hover{color:var(--ochre)}
   background:var(--panel);border-left:1px solid var(--line-dim);
   transform:translateX(101%);transition:transform .28s cubic-bezier(.2,.7,.2,1);
   overflow-y:auto;overscroll-behavior:contain;padding:clamp(22px,3vw,36px);
+  scrollbar-gutter:stable;
 }
 .lu-drawer.open{transform:none}
 .lu-close{
@@ -620,14 +624,24 @@ footer a:hover{color:var(--ochre)}
 .lu-size-trait.est .lu-size-val{color:var(--text)}
 .lu-size-range{font-family:var(--mono);font-size:0.75rem;color:var(--line-text);font-variant-numeric:tabular-nums}
 .lu-size-missing{font-size:0.8125rem;color:var(--muted);font-style:italic}
-.lu-size-scale{margin:0 0 8px}
 .lu-size-track{position:relative;display:block;height:6px;border-radius:3px;background:rgba(var(--border-rgb),.18);margin:8px 6px 5px}
 .lu-size-band{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--line);opacity:.55}
 .lu-size-dot{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--ochre);box-shadow:0 0 0 2px var(--prussian)}
 .lu-size-trait.est .lu-size-dot{background:var(--prussian);border:2px dashed var(--ochre);box-shadow:none}
-.lu-size-ends{display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:0.625rem;color:var(--line-text)}
-.lu-size-ends>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lu-size-ends i{font-family:var(--display)}
+/* the open row draws the full scale in its body, so the header's mini track goes */
+.lu-size-scale{display:block}
+/* The ticks are always laid out, and shown only on an open row, so opening a
+   row moves neither its label nor its scale. */
+.lu-size-ticks{position:relative;display:block;height:1.45em;margin:0 6px;font-family:var(--mono);font-size:0.625rem;font-weight:400;color:var(--line-text);visibility:hidden}
+.lu-acc[open]>summary .lu-size-ticks{visibility:visible}
+.lu-size-ticks>span{position:absolute;top:0;width:0;height:3px;border-left:1px solid rgba(var(--border-rgb),.45)}
+.lu-size-ticks>span.lab{top:0;width:auto;height:auto;border:0;padding-top:6px;transform:translateX(-50%);white-space:nowrap;line-height:1}
+.lu-size-ticks>span.lab::before{content:'';position:absolute;left:50%;top:0;width:1px;height:5px;background:var(--line-text)}
+.lu-size-ticks>span.end{transform:translateX(-100%)}
+.lu-size-ticks>span.end::before{left:auto;right:0}
+.lu-size-ticks>span.start{transform:none}
+.lu-size-ticks>span.start::before{left:0}
+@container (max-width:460px){.lu-size-ticks>span.wide{font-size:0}}
 .lu-size-basis{margin:0 0 6px;font-size:0.78125rem;line-height:1.5;color:var(--muted)}
 .lu-size-basis a,.lu-size-recs a{color:var(--line)}
 .lu-size-recs>summary{cursor:pointer;font-size:0.78125rem;color:var(--line-text);padding:2px 0}
@@ -640,7 +654,7 @@ footer a:hover{color:var(--ochre)}
 .lu-size-recs .lu-inferred-badge{font-size:0.5625rem;padding:0 4px}
 @media (max-width:620px){
   .lu-size-recs li{grid-template-columns:1fr;gap:0}
-  .lu-size-ends{font-size:0.5625rem}
+  .lu-size-ticks{font-size:0.5625rem}
 }
 
 /* structured call measurements */
@@ -3073,7 +3087,10 @@ function luHistoryHTML(s){
   const h = luHistoryOf(bin);
   const count = names.english.length+names.danish.length;
   const sub = [count ? count+' common name'+(count===1 ? '' : 's') : '',
-               h && h.names && h.names.length > 1 ? h.names.length+' scientific names' : ''].filter(Boolean).join(' · ');
+               h && h.names && h.names.length > 1 ? h.names.length+' scientific names' : '',
+               // splits matter beyond the name: measurements taken before one may mix species
+               h && h.from ? 'split from '+h.from.length+' species' : '',
+               h && h.into ? h.into.length+' species split from it' : ''].filter(Boolean).join(' · ');
   const body = '<dl>'+
       '<dt>Scientific name</dt><dd><i>'+luEsc(bin)+'</i></dd>'+
       (authority ? '<dt>Authority</dt><dd>'+luEsc(authority)+'</dd>' : '')+
@@ -3119,7 +3136,18 @@ function luHistoryBodyHTML(s){
     return '<li title="'+why+'">'+luHistSpecies(sp)+(when ? ' <span class="yr">· '+when+'</span>' : '')+'</li>';
   };
   if(h.from) html += '<h5>Split from</h5><ul class="lu-splits">'+h.from.map(relation).join('')+'</ul>';
-  if(h.into) html += '<h5>Species split from this one</h5><ul class="lu-splits">'+h.into.map(relation).join('')+'</ul>';
+  if(h.into){
+    html += '<h5>Species split from this one</h5><ul class="lu-splits">'+h.into.map(relation).join('')+'</ul>';
+    // the size row says the same from its side; both name the species and the traits
+    const size = luState.size ? luSizeOf(bin) : null;
+    const pre = size ? SIZE_TRAITS.filter(([key])=>size[key] && size[key].pre).map(([, , , noun])=>noun) : [];
+    if(pre.length){
+      const sp = [...new Set(SIZE_TRAITS.flatMap(([key])=>(size[key] && size[key].pre) || []))];
+      html += '<p class="lu-hist-notes">Every '+pre.join(' and ')+' in the sources predates the split of '+
+        sp.map(luHistSpecies).join(', ')+', so those measurements may include bats now in '+
+        (sp.length > 1 ? 'those species' : 'that species')+'.</p>';
+    }
+  }
 
   const checklist = (name, year)=> name===null
     ? (described && described >= year ? 'not yet described' : 'not a separate species')
@@ -3211,12 +3239,45 @@ function luSizePos(key, v){
   const lo = Math.log(sc.min), hi = Math.log(sc.max);
   return Math.max(0, Math.min(100, (Math.log(v)-lo)/(hi-lo)*100));
 }
-// the share of bats with a value that are smaller than v
-function luSizeShare(key, v){
-  const all = luState.sizeSorted[key];
-  let a = 0, b = all.length;
-  while(a < b){ const m = (a+b)>>1; if(all[m] < v) a = m+1; else b = m; }
-  return {below: a, of: all.length};
+// Ticks for the log axis: a mark at every 1-9 × 10^n, and labels on the
+// roundest of them that keep their distance. A label is picked in order of
+// roundness (1, then 2 and 5, then 3, then 1.5, 4 and 7); 'wide' labels fit
+// only when the row has room, the rest also on a phone.
+function luSizeTicks(key){
+  const sc = luState.size.scale[key];
+  const lo = Math.floor(Math.log10(sc.min)), hi = Math.ceil(Math.log10(sc.max));
+  const inRange = t=>t >= sc.min*0.999 && t <= sc.max*1.001;
+  const marks = [];
+  for(let p = lo; p <= hi; p++) for(let s = 1; s <= 9; s++){ const t = s*10**p; if(inRange(t)) marks.push(t); }
+  // cw: a character's width, and pad: the space between labels, both in % of
+  // the axis; a label at an end is set inward, so its centre moves in too
+  const pick = (cw, pad)=>{
+    const chosen = [];
+    const span = t=>{
+      const len = luSizeNum(t).length, at = luSizePos(key, t);
+      return {len, mid: at > 96 ? at-len*cw/2 : at < 4 ? at+len*cw/2 : at};
+    };
+    [[1],[2,5],[3],[1.5,4,7]].forEach(steps=>{
+      for(let p = lo; p <= hi; p++) steps.forEach(s=>{
+        const t = +(s*10**p).toPrecision(6), a = span(t);
+        if(inRange(t) && chosen.every(c=>{ const b = span(c); return Math.abs(a.mid-b.mid) >= (a.len+b.len)/2*cw+pad; }))
+          chosen.push(t);
+      });
+    });
+    return chosen;
+  };
+  const narrow = new Set(pick(2.6, 6)), wide = pick(2, 3);
+  return marks.concat(wide.filter(t=>!marks.includes(t))).sort((a,b)=>a-b).map(t=>({
+    t, label: wide.includes(t) ? (narrow.has(t) ? 'all' : 'wide') : ''
+  }));
+}
+function luSizeTicksHTML(key){
+  return '<span class="lu-size-ticks" aria-hidden="true">'+luSizeTicks(key).map(({t, label})=>{
+    const p = luSizePos(key, t);
+    // a label at the very end of the axis is set inward so it is not clipped
+    const cls = [label ? 'lab' : '', label==='wide' ? 'wide' : '', label && p > 96 ? 'end' : '', label && p < 4 ? 'start' : ''].filter(Boolean).join(' ');
+    return '<span'+(cls ? ' class="'+cls+'"' : '')+' style="left:'+p+'%">'+(label ? luSizeNum(t) : '')+'</span>';
+  }).join('')+'</span>';
 }
 
 function luSizeRef(i){
@@ -3294,16 +3355,9 @@ function luSizeTraitHTML(key, label, unit, noun, h){
   const band = h.lo!=null
     ? '<span class="lu-size-band" style="left:'+luSizePos(key, h.lo)+'%;width:'+Math.max(.8, luSizePos(key, h.hi)-luSizePos(key, h.lo))+'%"></span>'
     : '';
-  const share = luSizeShare(key, h.v);
-  const pct = Math.round(share.below/share.of*100);
   const aria = label+' '+(h.ro ? 'range '+luSizeRange(h.lo, h.hi, unit) : (est ? 'estimated at ' : '')+luSizeVal(h.v, unit)+
     (h.lo!=null ? ', range '+luSizeRange(h.lo, h.hi, unit) : ''))+
     ', on a scale from '+luSizeVal(sc.min, unit)+' ('+sc.minSp+') to '+luSizeVal(sc.max, unit)+' ('+sc.maxSp+')';
-  const scale = '<div class="lu-size-scale" role="img" aria-label="'+luEsc(aria)+'">'+
-      '<span class="lu-size-track">'+band+'<span class="lu-size-dot" style="left:'+pos+'%"></span></span>'+
-      '<span class="lu-size-ends" aria-hidden="true"><span>'+luSizeVal(sc.min, unit)+' <i>'+luEsc(sc.minSp)+'</i></span>'+
-      '<span><i>'+luEsc(sc.maxSp)+'</i> '+luSizeVal(sc.max, unit)+'</span></span>'+
-    '</div>';
   let basis;
   if(est){
     basis = 'No measurement of this species in any of the sources. '+
@@ -3315,21 +3369,21 @@ function luSizeTraitHTML(key, label, unit, noun, h){
     basis = h.k > 1 ? 'Median of '+h.k+' independent sources.' : 'One source.';
     if(h.lo!=null) basis += ' Range from '+h.rs.map(luSizeRefIn(h)).join(', ')+'.';
   }
-  const comparison = (h.ro ? 'Its midpoint is ' : '')+(key==='fa' ? (h.ro ? 'longer than ' : 'Longer forearm than ') : 'Heavier than ')+pct+'% of the '+
-    share.of.toLocaleString('en')+' bat species with a '+noun+'.';
   const warn = [];
   if(est) warn.push('An estimate is computed, not measured: it comes from relatives or a model, and can be well off for this species.');
   if(h.spread) warn.push('Sources disagree by more than 30%. See the records below.');
   if(h.pre) warn.push('Every source predates the split of '+h.pre.map(sp=>luHistSpecies(sp)).join(', ')+
     ' from this species, so its bats may include some now in '+(h.pre.length > 1 ? 'those species' : 'that species')+'.');
   const estMethods = est ? [...new Set(h.r.filter(r=>r.e!=null).map(r=>luSizeStr(r.e)))] : [];
-  const mini = '<span class="lu-size-track" aria-hidden="true">'+band+'<span class="lu-size-dot" style="left:'+pos+'%"></span></span>';
+  // the scale sits in the row's header, and its ticks show when the row is open
+  const mini = '<span class="lu-size-scale" role="img" aria-label="'+luEsc(aria)+'">'+
+    '<span class="lu-size-track">'+band+'<span class="lu-size-dot" style="left:'+pos+'%"></span></span>'+
+    luSizeTicksHTML(key)+'</span>';
   const value = h.ro ? luSizeRange(h.lo, h.hi, unit) : (est ? '≈ ' : '')+luSizeVal(h.v, unit);
   const sub = (est ? '<span class="lu-inferred-badge">Estimate</span>' : '')+
     (h.lo!=null && !h.ro ? luSizeRange(h.lo, h.hi, unit) : '');
   const body = '<div class="lu-size-trait'+(est ? ' est' : '')+'">'+
-    scale+
-    '<p class="lu-size-basis">'+basis+' '+comparison+'</p>'+
+    '<p class="lu-size-basis">'+basis+'</p>'+
     (estMethods.length ? '<p class="lu-inferred-why"><strong>How it was estimated:</strong> '+estMethods.map(luEsc).join('; ')+'</p>' : '')+
     (warn.length ? '<ul class="lu-inferred-warn">'+warn.map(w=>'<li>'+w+'</li>').join('')+'</ul>' : '')+
     '<details class="lu-size-recs"><summary>'+h.r.length+' record'+(h.r.length===1 ? '' : 's')+'</summary>'+
@@ -3339,8 +3393,8 @@ function luSizeTraitHTML(key, label, unit, noun, h){
 }
 
 const SIZE_FOOT = {
-  fa: 'Adults. Forearm length is the standard size measure for bats. Scales are logarithmic, smallest to largest bat.',
-  m: 'Adults. Mass shifts with season, fat and pregnancy. Scales are logarithmic, smallest to largest bat. A database that copies another counts once.'
+  fa: 'Measured on adults. Forearm length is the standard size measure for bats. The scale is logarithmic and spans the smallest to the largest bat.',
+  m: 'Measured on adults. Mass shifts with season, fat and pregnancy. The scale is logarithmic and spans the smallest to the largest bat. A database that copies another counts once.'
 };
 
 function luSizeHTML(s){
@@ -3372,12 +3426,13 @@ function luLoadSize(){
   const diet = DIET_URL ? bundled('d-diet', DIET_URL).catch(()=>null) : Promise.resolve(null);
   Promise.all([bundled('d-size', SIZE_URL), diet]).then(([data, dietData])=>{
     luState.diet = dietData;
-    const sorted = {fa:[], m:[]};
-    Object.values(data.species).forEach(e=>SIZE_TRAITS.forEach(([key])=>{ if(e[key]) sorted[key].push(e[key].v); }));
-    sorted.fa.sort((a,b)=>a-b); sorted.m.sort((a,b)=>a-b);
-    luState.sizeSorted = sorted;
     luState.size = data;
     refresh();
+    // Naming notes when every measurement predates a split
+    if(luState.history) document.querySelectorAll('.lu-history[data-sci]').forEach(section=>{
+      const s = luState.byName[section.dataset.sci.toLowerCase()];
+      if(s) luSwap(section, luHistoryHTML(s));
+    });
     luRefreshForaging();   // its diet row comes with the size data
     plotDataReady();
     if(cmpDialog.open) cmpRenderDialog();
