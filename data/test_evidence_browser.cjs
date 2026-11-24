@@ -30,7 +30,7 @@ async function panelOf(page, id){
   const panel = page.locator(scope+'.lu-evidence[data-id="'+id+'"]').first();
   await panel.scrollIntoViewIfNeeded();
   await panel.locator('summary').first().click();
-  await page.waitForFunction(id=>[...document.querySelectorAll('.lu-evidence[data-id="'+id+'"] .lu-ev')]
+  await page.waitForFunction(id=>[...document.querySelectorAll('.lu-evidence[data-id="'+id+'"]')]
     .some(d=>d.dataset.filled), id, {timeout:30000});
   return panel;
 }

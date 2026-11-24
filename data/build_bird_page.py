@@ -159,8 +159,8 @@ sub("""        '<dt>Realm</dt><dd>'+luEsc(s.biogeographicRealm||'—')+'</dd>'+
         '<dt>Countries</dt><dd>'+luCountriesHTML(s)+'</dd>'+""")
 # every bird country is GBIF evidence, so the card says it once for the whole
 # list rather than marking each name the way the mammal cards mark additions
-sub("""'</dl>'+luCountriesFootnote(s)+'</section>'""",
-    """'</dl>'+(s.countryDistribution ? '<p class="lu-src">Countries: GBIF occurrence records, vagrants filtered out</p>' : '')+'</section>'""")
+sub("""'</dl>'+luCountriesFootnote(s));""",
+    """'</dl>'+(s.countryDistribution ? '<p class="lu-src">Countries: GBIF occurrence records, vagrants filtered out</p>' : ''));""")
 sub("""  if(dk && dk.gbifKey) sources.push('<a href="https://www.gbif.org/species/'+luEsc(dk.gbifKey)+'" target="_blank" rel="noopener">'+luEsc(dk.source)+' via GBIF</a>');""",
     """  if(dk) sources.push('<a href="https://www.dof.dk/aktiv-i-dof/grupper-og-udvalg/navnegruppen/publikationer-navnegruppen" target="_blank" rel="noopener">'+luEsc(dk.source)+'</a>');
   if(s.countryDistribution) sources.push('<a href="https://www.gbif.org/species/search?q='+encodeURIComponent(bin)+'" target="_blank" rel="noopener">GBIF occurrence records</a>');""")

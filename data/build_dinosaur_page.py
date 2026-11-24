@@ -173,23 +173,14 @@ sub("""  ["Mammal Diversity Database", (n, s) => s && s.id ? "https://www.mammal
 # ------------------------------------------------------------------ the card
 sub("""No record under this name in the Mammal Diversity Database export""",
     """No record under this name in the Paleobiology Database download""")
-sub("""'<section class="lu-section"><h4>Taxonomy &amp; status</h4><dl>'""",
-    """'<section class="lu-section"><h4>Fossil record</h4><dl>'""")
-sub("""        '<dt>IUCN status</dt><dd><span class="lu-status '+luStatusClass(s.iucnStatus)+'">'+(s.iucnStatus||'NA')+'</span></dd>'+
-        '<dt>Extinct</dt><dd>'+(s.extinct==='1' ? 'Yes' : 'No')+'</dd>'+
-        '<dt>Realm</dt><dd>'+luEsc(s.biogeographicRealm||'—')+'</dd>'+
-        '<dt>Continents</dt><dd>'+luEsc((s.continentDistribution||'—').replace(/\\|/g,', '))+'</dd>'+
-        '<dt>Countries</dt><dd>'+luCountriesHTML(s)+'</dd>'+
-      '</dl>'+luCountriesFootnote(s)+'</section>'+
-      '<section class="lu-section"><h4>Call</h4>'+luCallHTML(directCall, callReference, s.family, s.genus, bin)+
-        luLocalityHTML(s.id, directCall, bin)+(directCall ? '' : luCallSearchHTML(s.id))+'</section>'+""",
-    """        '<dt>Age</dt><dd>'+luEsc(s.age||'—')+(s.maxMa ? ' · '+(s.maxMa===s.minMa ? s.maxMa : s.maxMa+'–'+s.minMa)+' million years ago' : '')+'</dd>'+
-        '<dt>Diet</dt><dd>'+luEsc(s.diet||'—')+'</dd>'+
-        '<dt>Found in</dt><dd>'+luCountriesHTML(s)+'</dd>'+
-        '<dt>Formations</dt><dd>'+luEsc((s.formations||'—').replace(/\\|/g,', '))+'</dd>'+
-        '<dt>Named in</dt><dd>'+luEsc(s.reference||'—')+'</dd>'+
-      '</dl>'+(s.occurrences ? '<p class="lu-src">'+s.occurrences+' PBDB occurrence record'+(s.occurrences===1?'':'s')+'; countries are where fossils identified to this species were dug up, on today’s map</p>' : '')+
-      dinoSpeciesTimescale(s)+'</section>'+""")
+# The card is a list of rows. The dinosaur page has no status or call to show,
+# so the bat page's "Where" and "Status" rows are swapped for one fossil record
+# row (below, with the time scale) and the call row is dropped.
+sub("""      luCallRowHTML(s, directCall, callReference, bin)+
+""", "")
+sub("""      luPlaceRowsHTML(s)+
+""", """      dinoFossilRowHTML(s)+
+""")
 sub("""    '<a href="https://doi.org/'+luEsc(luState.meta.sourceDoi)+'" target="_blank" rel="noopener">'+luEsc(luState.meta.source)+'</a>'
   ];""",
     """    '<a href="https://paleobiodb.org/classic/basicTaxonInfo?taxon_no='+luEsc(s.pbdb)+'" target="_blank" rel="noopener">'+luEsc(luState.meta.source)+'</a>'
@@ -302,6 +293,20 @@ function dinoSpeciesTimescale(s){
   return dinoTimescaleHTML([[luNiceName(s.sciName), s.maxMa, min]], tsSpan(s.maxMa, min), true, '');
 }
 
+function dinoFossilRowHTML(s){
+  const age = luEsc(s.age||'—');
+  const span = s.maxMa ? (s.maxMa===s.minMa ? s.maxMa : s.maxMa+'–'+s.minMa)+' million years ago' : '';
+  return luAccHTML('', '', 'Fossil record', age, luEsc(span), '',
+    '<dl>'+
+        '<dt>Age</dt><dd>'+age+(span ? ' · '+span : '')+'</dd>'+
+        '<dt>Diet</dt><dd>'+luEsc(s.diet||'—')+'</dd>'+
+        '<dt>Found in</dt><dd>'+luCountriesHTML(s)+'</dd>'+
+        '<dt>Formations</dt><dd>'+luEsc((s.formations||'—').replace(/\\|/g,', '))+'</dd>'+
+        '<dt>Named in</dt><dd>'+luEsc(s.reference||'—')+'</dd>'+
+      '</dl>'+(s.occurrences ? '<p class="lu-src">'+s.occurrences+' PBDB occurrence record'+(s.occurrences===1?'':'s')+'; countries are where fossils identified to this species were dug up, on today’s map</p>' : '')+
+      dinoSpeciesTimescale(s));
+}
+
 function luDetailHTML(s, compact){""" % {"start": TS_START, "end": TS_END,
                                         "periods": [[n, a, b] for n, a, b in PERIODS]})
 
@@ -333,6 +338,7 @@ swap_function("function compareChartHTML(list){", """function compareChartHTML(l
   return '<section class="cmp-chart" aria-label="Time scale">'+html.replace('<details class="ts"', '<details class="ts" open')+'</section>';
 }""")
 sub("['family','Family']", "['family','Group']")
+sub("['family', 'Family']", "['family', 'Group']")   # the card's rank ladder
 
 # ------------------------------------------------------------------ the picture
 # No iNaturalist for the extinct: the genus's Wikipedia lead image, resolved
