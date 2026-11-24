@@ -302,7 +302,7 @@ g.tip:focus-visible .focus-ring{stroke:var(--ochre);stroke-width:2}
 
 @media (max-width:1299px){.card{position:relative}}
 .card-close{
-  position:absolute;top:10px;right:12px;
+  position:absolute;top:14px;right:18px;
   background:transparent;border:1px solid var(--line-dim);color:var(--muted);
   font-family:var(--mono);font-size:.625rem;letter-spacing:.1em;text-transform:uppercase;
   padding:5px 9px;border-radius:2px;cursor:pointer;
@@ -482,6 +482,78 @@ footer a:hover{color:var(--ochre)}
 .lu-country-gbif{border-bottom:1px dotted var(--line-dim)}
 .lu-country-gbif sup{font-size:.7em;color:var(--ochre);margin-left:1px}
 .lu-section .lu-src{margin:7px 0 0;font-family:var(--mono);font-size:0.6875rem;color:var(--line-text)}
+
+/* ---------- the card as one list of rows ----------
+   Each row shows its main value on one line and opens in place for the rest.
+   Nothing is left out: whatever a row's summary drops is in its body. */
+.lu-head{display:grid;grid-template-columns:112px minmax(0,1fr) 9.5rem;grid-template-areas:"photo text acts" "credit credit credit";
+  column-gap:16px;row-gap:10px}
+#card-body>.lu-head{padding-right:0}
+#card-body,.lu-drawer{container-type:inline-size}
+.lu-head:not(:has(.inat-photo)){grid-template-columns:minmax(0,1fr) 9.5rem;grid-template-areas:"text acts"}
+.lu-head-text{grid-area:text;min-width:0}
+.lu-head-text .lu-d-sci{padding-right:0}
+.lu-head-text .lu-links{margin-top:10px}
+.lu-head .inat-photo{grid-area:photo;float:none;width:112px;height:auto;min-height:112px;aspect-ratio:auto;margin:0}
+.lu-head .inat-photo:not([aria-busy="true"]){display:contents}
+.lu-head .inat-photo>a,.lu-head .inat-photo>img{grid-area:photo;display:block;width:112px;min-height:112px;height:100%}
+.lu-head .inat-photo img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;border-radius:12px;outline:1px solid rgba(var(--border-rgb),.35);outline-offset:-1px}
+.lu-head .inat-photo figcaption{grid-area:credit;margin:0;font:0.75rem/1.4 var(--body);letter-spacing:0;color:var(--muted)}
+/* Close, Show in call plot and Compare: one column, one size; Close at the top, the other two level with the photo's foot */
+.lu-head-acts{grid-area:acts;display:flex;flex-direction:column;gap:8px}
+.lu-head-acts .lu-head-close{margin-bottom:auto}
+.lu-head-acts .plot-strip{display:flex;margin:0;padding:0;border:0;background:none}
+.lu-head .lu-head-acts button{width:100%;min-height:40px;margin:0;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font:600 0.8125rem/1.2 var(--body);letter-spacing:0;text-transform:none;border-radius:999px;cursor:pointer;transition-property:background-color,border-color,color}
+.lu-head .lu-head-acts .plot-jump{border-color:var(--ochre);background:rgba(var(--ochre-rgb),.15);color:var(--ochre)}
+.lu-head .lu-head-acts .lu-head-close{border:1px solid var(--line-dim);background:transparent;color:var(--muted)}
+@media (hover:hover){.lu-head .lu-head-acts .lu-head-close:hover{border-color:var(--ochre);color:var(--ochre)}}
+.lu-head .lu-head-acts .lu-head-close:focus-visible{outline:2px solid var(--ochre);outline-offset:2px}
+.lu-head .lu-head-acts button:active{scale:.96}
+/* the header carries its own Close, so the corner one steps aside */
+.card:has(.lu-head) .card-close,.lu-drawer:has(.lu-head) .lu-close{display:none}
+@container (min-width:46rem){
+  .lu-head{grid-template-columns:128px minmax(0,max-content) 11rem;justify-content:start;column-gap:32px}
+  .lu-head:not(:has(.inat-photo)){grid-template-columns:minmax(0,max-content) 11rem}
+  .lu-head .inat-photo,.lu-head .inat-photo>a,.lu-head .inat-photo>img{width:128px;min-height:128px}
+}
+/* a phone: the three buttons share one row under the credit */
+@container (max-width:26rem){
+  .lu-head{grid-template-columns:96px minmax(0,1fr);grid-template-areas:"photo text" "credit credit" "acts acts"}
+  .lu-head:not(:has(.inat-photo)){grid-template-columns:minmax(0,1fr);grid-template-areas:"text" "acts"}
+  .lu-head .inat-photo,.lu-head .inat-photo>a,.lu-head .inat-photo>img{width:96px;min-height:96px}
+  .lu-head-acts{flex-direction:row}
+  .lu-head .lu-head-acts button{min-height:44px;padding:0 8px}
+  .lu-head .lu-head-acts>*{flex:1 1 0;min-width:0;width:auto}
+  .lu-head .lu-head-acts>.lu-head-close{margin:0;flex:0 0 auto;width:auto;padding:0 14px}
+}
+.lu-list{margin-top:16px;border-top:1px solid rgba(var(--border-rgb),.25)}
+.lu-list .lu-acc,.card .lu-list .lu-acc{margin:0;padding:0;background:none;border:0;border-bottom:1px solid rgba(var(--border-rgb),.25);border-radius:0}
+.lu-acc>summary{display:grid;grid-template-columns:6.5rem minmax(0,1fr) 1.25rem;column-gap:12px;align-items:center;min-height:3.5rem;padding:8px 4px;cursor:pointer;list-style:none}
+.lu-acc>summary::-webkit-details-marker{display:none}
+.lu-acc>summary:hover,.lu-acc[open]>summary{background:rgba(var(--border-rgb),.08)}
+.lu-acc>summary:focus-visible{outline:2px solid var(--ochre);outline-offset:-2px}
+.lu-acc-l{font-size:0.875rem;font-weight:600;color:var(--text)}
+.lu-acc-v{display:flex;flex-direction:column;gap:5px;min-width:0}
+.lu-acc-val{font-size:1.0625rem;font-weight:600;line-height:1.25;color:var(--bone);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lu-acc-sub{font-size:0.8125rem;line-height:1.35;color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lu-acc-sub .lu-inferred-badge{margin-right:6px}
+.lu-acc-chev{width:1.25rem;height:1.25rem;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lu-acc[open]>summary .lu-acc-chev{rotate:90deg}
+.lu-acc-b{padding:6px 4px 18px calc(6.5rem + 16px)}
+.lu-acc-b>:first-child{margin-top:0}
+.lu-acc>summary .lu-size-track{margin:2px 6px 0}
+.lu-acc.est .lu-size-dot{background:var(--prussian);border:2px dashed var(--ochre);box-shadow:none}
+.lu-acc .lu-size-trait{padding:0 0 4px}
+.lu-list .lu-size{margin:0}
+.lu-acc-names{margin:0;padding:0;list-style:none}
+.lu-acc-b .lu-prov,.card .lu-acc-b .lu-prov{margin:0 0 12px;padding:0;border:0}
+.lu-acc-b .lu-history-part{margin-top:14px;padding-top:2px}
+@media (max-width:620px){
+  .lu-acc>summary{grid-template-columns:4.75rem minmax(0,1fr) 1.25rem;column-gap:8px}
+  .lu-acc-b{padding-left:4px}
+}
+@media (prefers-reduced-motion:no-preference){.lu-acc-chev{transition:rotate .15s ease-out}}
 
 /* name history */
 .lu-history{margin-top:20px}
@@ -994,8 +1066,6 @@ footer a:hover{color:var(--ochre)}
   display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:10px 0 4px;padding:8px 12px;
   border:1px solid var(--ochre-dim);background:rgba(var(--ochre-rgb),.07);border-radius:2px;
 }
-.plot-strip-k{font:500 0.6875rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ochre)}
-.plot-strip-v{font-size:.875rem;color:var(--bone);font-variant-numeric:tabular-nums}
 .plot-jump{
   margin-left:auto;min-height:32px;padding:0 12px;background:transparent;border:1px solid var(--line-dim);color:var(--text);
   font:0.75rem var(--body);cursor:pointer;border-radius:2px;
@@ -1226,6 +1296,8 @@ body.has-cmp{padding-bottom:84px}
   .lu-d-sci{padding-right:0;font-size:1.5rem;line-height:1.3}
   .card{width:100%;padding:64px 14px 18px}
   #card-body>:first-child{padding-right:0}
+  .card:has(.lu-head){padding-top:18px}
+  .lu-drawer:has(.lu-head){padding-top:16px}
   .card h3,.card .lu-d-sci{font-size:1.5rem;line-height:1.3}
   .card .common,.card .lu-d-common,.card p.desc,.range-line,
   .lu-row .lu-sci,.lu-row .lu-common,.lu-headline,
@@ -2870,11 +2942,56 @@ function luHistSpecies(name){
 function luHistNote(text){
   return luEsc(text).replace(/_([^_]+)_/g,'<i>$1</i>');
 }
+/* The card is a list of rows: each shows its main value on one line and opens in
+   place for the rest. label, value and sub are HTML; track is an optional mini scale. */
+const LU_CHEV = '<svg class="lu-acc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+function luAccHTML(cls, attrs, label, value, sub, track, body){
+  return '<details class="lu-section lu-acc '+cls+'"'+attrs+'><summary>'+
+    '<span class="lu-acc-l">'+label+'</span>'+
+    '<span class="lu-acc-v"><span class="lu-acc-val">'+value+'</span>'+
+      (sub ? '<span class="lu-acc-sub">'+sub+'</span>' : '')+(track||'')+'</span>'+
+    LU_CHEV+'</summary><div class="lu-acc-b">'+body+'</div></details>';
+}
+// Replace a row (or a group of rows) after its data has loaded, keeping the
+// ones the reader had already opened.
+function luSwap(el, html){
+  const open = [...el.querySelectorAll('details.lu-acc')].map(d=>d.open);
+  if(el.matches('details.lu-acc')) open.unshift(el.open);
+  const tpl = document.createElement('template');
+  tpl.innerHTML = html;
+  [...tpl.content.querySelectorAll('details.lu-acc')].forEach((d, i)=>{ if(open[i]) d.open = true; });
+  el.replaceWith(tpl.content);
+}
+
+function luCommonNames(s){
+  const dk = luState.danish[s.id];
+  const other = (s.otherCommonNames||'').split('|').map(x=>x.trim()).filter(x=>x && x!=='NA');
+  const all = [s.mainCommonName, ...other].filter(Boolean);
+  return {english: [...new Set(all)], danish: dk ? dk.allNames : []};
+}
+
+// Naming: the scientific name and who published it, every common name, and the
+// name history once it has loaded.
 function luHistoryHTML(s){
-  if(!HISTORY_URL || luState.historyError) return '';
   const bin = luNiceName(s.sciName);
-  const open = '<section class="lu-section lu-history" data-sci="'+luEsc(bin)+'"><h4>Name history</h4>';
-  if(!luState.history) return open+'<p class="lu-note">Loading the name history…</p></section>';
+  const names = luCommonNames(s);
+  const authority = ((s.authoritySpeciesAuthor||'')+' '+(s.authoritySpeciesYear||'')).trim();
+  const part = HISTORY_URL && !luState.historyError ? luHistoryBodyHTML(s) : '';
+  const h = luHistoryOf(bin);
+  const count = names.english.length+names.danish.length;
+  const sub = [count ? count+' common name'+(count===1 ? '' : 's') : '',
+               h && h.names && h.names.length > 1 ? h.names.length+' scientific names' : ''].filter(Boolean).join(' · ');
+  const body = '<dl>'+
+      '<dt>Scientific name</dt><dd><i>'+luEsc(bin)+'</i></dd>'+
+      (authority ? '<dt>Authority</dt><dd>'+luEsc(authority)+'</dd>' : '')+
+      (names.english.length ? '<dt>Common names</dt><dd><ul class="lu-acc-names">'+names.english.map(n=>'<li>'+luEsc(n)+'</li>').join('')+'</ul></dd>' : '')+
+      (names.danish.length ? '<dt>Danish</dt><dd>'+luEsc(names.danish.join(' / '))+'</dd>' : '')+
+    '</dl>'+(part ? '<div class="lu-history-part">'+part+'</div>' : '');
+  return luAccHTML('lu-history', ' data-sci="'+luEsc(bin)+'"', 'Naming', authority ? 'Described by '+luEsc(authority) : luEsc(bin), luEsc(sub), '', body);
+}
+function luHistoryBodyHTML(s){
+  const bin = luNiceName(s.sciName);
+  if(!luState.history) return '<p class="lu-note">Loading the name history…</p>';
   const h = luHistoryOf(bin);
   if(!h) return '';
   const names = h.names || [];
@@ -2901,7 +3018,7 @@ function luHistoryHTML(s){
   const list = rows.length > 7
     ? rows[0]+'<details><summary>'+(rows.length-5)+' more names</summary><ol class="lu-names">'+rows.slice(1,-4).join('')+'</ol></details>'+rows.slice(-4).join('')
     : rows.join('');
-  let html = open+'<h5>Names it has carried</h5><ol class="lu-names">'+list+'</ol>';
+  let html = '<h5>Names it has carried</h5><ol class="lu-names">'+list+'</ol>';
 
   const relation = ([sp, year, via])=>{
     const when = year ? year : h.msw3===null && described && described < 2005 ? 'after 2005' : '';
@@ -2933,7 +3050,7 @@ function luHistoryHTML(s){
         (status ? ' ['+luEsc(status)+']' : '')+'</li>').join('')+'</ul></details>';
   }
   return html+'<p class="lu-src">MDD v2.5 synonym table, via Hesperomys. A year is the first use on record, not always when the change was made. '+
-    'Genus history: <a href="https://batnames.org/genera/'+encodeURIComponent(s.genus)+'" target="_blank" rel="noopener">Bat Species of the World</a></p></section>';
+    'Genus history: <a href="https://batnames.org/genera/'+encodeURIComponent(s.genus)+'" target="_blank" rel="noopener">Bat Species of the World</a></p>';
 }
 
 // old names find today's species: "Eptesicus serotinus" -> Cnephaeus serotinus
@@ -2955,7 +3072,7 @@ function luLoadHistory(){
   luState.historyLoading = true;
   const refresh = ()=>document.querySelectorAll('.lu-history[data-sci]').forEach(section=>{
     const s = luState.byName[section.dataset.sci.toLowerCase()];
-    section.outerHTML = s ? luHistoryHTML(s) : '';
+    luSwap(section, s ? luHistoryHTML(s) : '');
   });
   bundled('d-history', HISTORY_URL).then(data=>{
     luState.history = data.species;
@@ -3113,11 +3230,11 @@ function luSizeTraitHTML(key, label, unit, noun, h){
   if(h.pre) warn.push('Every source predates the split of '+h.pre.map(sp=>luHistSpecies(sp)).join(', ')+
     ' from this species, so its bats may include some now in '+(h.pre.length > 1 ? 'those species' : 'that species')+'.');
   const estMethods = est ? [...new Set(h.r.filter(r=>r.e!=null).map(r=>luSizeStr(r.e)))] : [];
-  return '<div class="lu-size-trait'+(est ? ' est' : '')+'">'+
-    '<p class="lu-size-head"><span class="lu-size-label">'+label+'</span>'+
-      '<span class="lu-size-val">'+(h.ro ? luSizeRange(h.lo, h.hi, unit) : (est ? '≈ ' : '')+luSizeVal(h.v, unit))+'</span>'+
-      (est ? '<span class="lu-inferred-badge">Estimate</span>' : '')+
-      (h.lo!=null && !h.ro ? '<span class="lu-size-range">'+luSizeRange(h.lo, h.hi, unit)+'</span>' : '')+'</p>'+
+  const mini = '<span class="lu-size-track" aria-hidden="true">'+band+'<span class="lu-size-dot" style="left:'+pos+'%"></span></span>';
+  const value = h.ro ? luSizeRange(h.lo, h.hi, unit) : (est ? '≈ ' : '')+luSizeVal(h.v, unit);
+  const sub = (est ? '<span class="lu-inferred-badge">Estimate</span>' : '')+
+    (h.lo!=null && !h.ro ? luSizeRange(h.lo, h.hi, unit) : '');
+  const body = '<div class="lu-size-trait'+(est ? ' est' : '')+'">'+
     scale+
     '<p class="lu-size-basis">'+basis+' '+comparison+'</p>'+
     (estMethods.length ? '<p class="lu-inferred-why"><strong>How it was estimated:</strong> '+estMethods.map(luEsc).join('; ')+'</p>' : '')+
@@ -3125,24 +3242,30 @@ function luSizeTraitHTML(key, label, unit, noun, h){
     '<details class="lu-size-recs"><summary>'+h.r.length+' record'+(h.r.length===1 ? '' : 's')+'</summary>'+
       '<ol>'+h.r.map(r=>luSizeRecordHTML(r, unit)).join('')+'</ol></details>'+
   '</div>';
+  return {value, sub, mini, body, est};
 }
+
+const SIZE_FOOT = {
+  fa: 'Adults. Forearm length is the standard size measure for bats. Scales are logarithmic, smallest to largest bat.',
+  m: 'Adults. Mass shifts with season, fat and pregnancy. Scales are logarithmic, smallest to largest bat. A database that copies another counts once.'
+};
 
 function luSizeHTML(s){
   if(!SIZE_URL || luState.sizeError) return '';
   const bin = luNiceName(s.sciName);
-  const open = '<section class="lu-section lu-size" data-sci="'+luEsc(bin)+'"><h4>Size</h4>';
-  if(!luState.size) return open+'<p class="lu-note">Loading size data…</p></section>';
+  const wrap = rows=>'<div class="lu-size" data-sci="'+luEsc(bin)+'">'+rows+'</div>';
+  const one = (label, value, body)=>luAccHTML('', '', label, value, '', '', body);
+  if(!luState.size) return wrap(one('Size', 'Loading…', '<p class="lu-note">Loading size data…</p>'));
   const e = luSizeOf(bin);
   const sources = luState.size.refs.filter(r=>r[5]!=='upstream').length;
-  const foot = '<p class="lu-src">Adults. Forearm length is the standard size measure for bats; mass shifts with season, fat and pregnancy. '+
-    'Scales are logarithmic, smallest to largest bat. A database that copies another counts once.</p>';
-  if(!e) return open+'<p class="lu-note">None of the '+sources+' size sources has a forearm length or body mass for this species yet. '+
-    'Most such species were described or split recently.</p>'+foot+'</section>';
-  const traits = SIZE_TRAITS.map(([key, label, unit, noun])=>e[key]
-    ? luSizeTraitHTML(key, label, unit, noun, e[key])
-    : '<div class="lu-size-trait none"><p class="lu-size-head"><span class="lu-size-label">'+label+'</span>'+
-        '<span class="lu-size-missing">no value in any source</span></p></div>').join('');
-  return open+traits+foot+'</section>';
+  const foot = key=>'<p class="lu-src">'+SIZE_FOOT[key]+'</p>';
+  if(!e) return wrap(one('Size', 'No value yet', '<p class="lu-note">None of the '+sources+' size sources has a forearm length or body mass for this species yet. '+
+    'Most such species were described or split recently.</p>'+foot('fa')+foot('m')));
+  return wrap(SIZE_TRAITS.map(([key, label, unit, noun])=>{
+    if(!e[key]) return luAccHTML('', '', label, '<span class="lu-size-missing">no value in any source</span>', '', '', foot(key));
+    const t = luSizeTraitHTML(key, label, unit, noun, e[key]);
+    return luAccHTML(t.est ? 'est' : '', '', label, t.value, t.sub, t.mini, t.body+foot(key));
+  }).join(''));
 }
 
 function luLoadSize(){
@@ -3150,7 +3273,7 @@ function luLoadSize(){
   luState.sizeLoading = true;
   const refresh = ()=>document.querySelectorAll('.lu-size[data-sci]').forEach(section=>{
     const s = luState.byName[section.dataset.sci.toLowerCase()];
-    section.outerHTML = s ? luSizeHTML(s) : '';
+    luSwap(section, s ? luSizeHTML(s) : '');
   });
   // the diet only colours and filters the call plot, so the plot still draws without it
   const diet = DIET_URL ? bundled('d-diet', DIET_URL).catch(()=>null) : Promise.resolve(null);
@@ -3204,7 +3327,7 @@ function luLoadForaging(){
 function luRefreshForaging(){
   document.querySelectorAll('.lu-foraging[data-sci]').forEach(section=>{
     const s = luState.byName[section.dataset.sci.toLowerCase()];
-    section.outerHTML = s ? luForagingHTML(s) : '';
+    luSwap(section, s ? luForagingHTML(s) : '');
   });
 }
 
@@ -3233,8 +3356,8 @@ function forItemsHTML(items, labels, notes){
 function luForagingHTML(s){
   if(!FORAGING_URL || luState.foragingError) return '';
   const bin = luNiceName(s.sciName);
-  const open = '<section class="lu-section lu-foraging" data-sci="'+luEsc(bin)+'"><h4>Foraging</h4>';
-  if(!luState.foraging) return open+'<p class="lu-note">Loading foraging data…</p></section>';
+  const row = (value, sub, body)=>luAccHTML('lu-foraging', ' data-sci="'+luEsc(bin)+'"', 'Foraging', value, sub, '', body);
+  if(!luState.foraging) return row('Loading…', '', '<p class="lu-note">Loading foraging data…</p>');
   const meta = luState.foraging._meta;
   const recs = luState.foraging.species[bin] || [];
   const modes = forMerge(recs, 'm', FOR_MODE_ORDER), spaces = forMerge(recs, 'h', FOR_SPACE_ORDER);
@@ -3242,7 +3365,7 @@ function luForagingHTML(s){
   const dietRow = diet ? '<dt>Diet</dt><dd>'+diet.g.map(g=>'<span class="lu-for-item"><b>'+
     luEsc(luState.diet._meta.guilds[g])+'</b></span>').join('')+'</dd>' : '';
 
-  let html = open;
+  let html = '';
   if(!recs.length){
     html += (dietRow ? '<dl class="lu-for-list">'+dietRow+'</dl>' : '')+
       '<p class="lu-note">No source describes how this species hunts or where it forages yet. '+
@@ -3278,8 +3401,13 @@ function luForagingHTML(s){
     (used.has('afrobat') ? '<a href="https://doi.org/'+luEsc(meta.sources.afrobat.doi)+'" target="_blank" rel="noopener">AfroBaT</a> (African bats, coded per species) · ' : '')+
     (used.has('hmw') ? 'HMW vol. 9, Food and Feeding, read by this project · ' : '')+
     'Categories after <a href="https://doi.org/10.3389/fphys.2013.00164" target="_blank" rel="noopener">Denzinger &amp; Schnitzler 2013</a>.'+
-    split+(dietRow ? ' Diet: EltonTraits 1.0.' : '')+'</p></section>';
-  return html;
+    split+(dietRow ? ' Diet: EltonTraits 1.0.' : '')+'</p>';
+  const names = (items, labels)=>items.map(o=>luEsc(labels[o.k])).join(', ');
+  const dietNames = diet ? diet.g.map(g=>luEsc(luState.diet._meta.guilds[g])).join(', ') : '';
+  if(!modes.length) return row(dietNames || (recs.length ? 'Not described' : 'No source yet'),
+    dietNames ? 'How it hunts is not described yet' : '', html);
+  const sub = [spaces.length ? names(spaces, meta.spaces) : '', dietNames].filter(Boolean).join(' · ');
+  return row(names(modes, meta.modes), sub, html);
 }
 
 /* =========================================================
@@ -3340,11 +3468,13 @@ function luLoadEvidence(id){
   });
 }
 
-function luEvidenceHTML(s){
+// The last row. It is also the .lu-ev panel that fills itself when opened (see
+// the toggle listener below); prov is the card's data-source line.
+function luEvidenceHTML(s, prov){
   if(!EVIDENCE_URL) return '';
-  return '<section class="lu-section lu-evidence" data-id="'+luEsc(s.id)+'"><h4>Sources &amp; evidence</h4>'+
-    '<details class="lu-ev"><summary>Where every value on this card comes from</summary>'+
-    '<div class="lu-ev-body" aria-live="polite"><p class="lu-note">Loading the evidence list…</p></div></details></section>';
+  return luAccHTML('lu-evidence', ' data-id="'+luEsc(s.id)+'"', 'Sources', 'Sources &amp; evidence',
+    'Where every value on this card comes from', '',
+    (prov||'')+'<div class="lu-ev-body" aria-live="polite"><p class="lu-note">Open to load the evidence list…</p></div>');
 }
 
 function luEvStatus(status){
@@ -3437,11 +3567,20 @@ function luEvidenceBody(data, id, binomial){
   return html;
 }
 
+// the header's own Close stands in for the card's or the drawer's corner button
+document.addEventListener('click', e=>{
+  const btn = e.target.closest('.lu-head-close');
+  if(!btn) return;
+  const drawer = btn.closest('.lu-drawer');
+  const corner = drawer ? drawer.querySelector('.lu-close') : document.getElementById('card-close');
+  if(corner) corner.click();
+});
+
 // the panel fills itself the first time it is opened
 document.addEventListener('toggle', e=>{
   const det = e.target;
-  if(!det.matches || !det.matches('.lu-ev') || !det.open || det.dataset.filled) return;
-  const section = det.closest('.lu-evidence');
+  if(!det.matches || !det.matches('.lu-evidence') || !det.open || det.dataset.filled) return;
+  const section = det;
   const body = det.querySelector('.lu-ev-body');
   const s = luState.species.find(x=>x.id===section.dataset.id);
   luLoadEvidence(section.dataset.id).then(data=>{
@@ -4684,39 +4823,109 @@ function luDetailHTML(s, compact){
   // card, so only legacy single-reference entries are added to Sources here.
   if(callReference) sources.push('<a href="'+luEsc(callReference.url)+'" target="_blank" rel="noopener">'+luEsc(callReference.label)+'</a>');
 
-  // the full rank ladder, shown as one breadcrumb above the name
-  const lineage = ['order','suborder','infraorder','superfamily','family','subfamily','tribe','genus']
-    .filter(k=>s[k] && s[k]!=='NA')
-    .map(k=>luEsc(s[k])).join(' &rsaquo; ');
-
   const links = LINKS.map(([label,url,icon])=>[label,url(bin,s),icon]).filter(([,href])=>href)
     .map(([label,href,icon])=>
       '<a href="'+luEsc(href)+'" target="_blank" rel="noopener noreferrer" aria-label="'+luEsc(label)+'" title="'+luEsc(label)+'">'+icon+'</a>').join('');
 
-  return '<figure class="inat-photo" aria-busy="true"></figure>'+
-    '<p class="card-lineage">'+lineage+'</p>'+
-    '<p class="lu-d-sci">'+luEsc(bin)+'</p>'+
-    (s.mainCommonName ? '<p class="lu-d-common">'+luEsc(s.mainCommonName)+(s.otherCommonNames ? ' · '+luEsc(s.otherCommonNames) : '')+'</p>' : '')+
-    (dk ? '<p class="lu-d-common lu-dk">🇩🇰 '+luEsc(dk.allNames.join(' / '))+'</p>' : '')+
-    '<p class="lu-d-authority">'+luEsc((s.authoritySpeciesAuthor||'')+' '+(s.authoritySpeciesYear||''))+'</p>'+
-    '<div class="lu-links">'+links+cmpToggleHTML(s)+'</div>'+
-    plotStripHTML(bin)+
-    '<div class="lu-facts">'+
-      '<section class="lu-section"><h4>Taxonomy &amp; status</h4><dl>'+
-        '<dt>IUCN status</dt><dd><span class="lu-status '+luStatusClass(s.iucnStatus)+'">'+(s.iucnStatus||'NA')+'</span></dd>'+
-        '<dt>Extinct</dt><dd>'+(s.extinct==='1' ? 'Yes' : 'No')+'</dd>'+
+  // the header names it; each row below gives one fact on a line and opens in place for the rest
+  const prov = '<p class="lu-prov">Sources: '+sources.join(' · ')+'</p>';
+  const evidence = luEvidenceHTML(s, prov);
+  return '<div class="lu-head"><figure class="inat-photo" aria-busy="true"></figure><div class="lu-head-text">'+
+      '<p class="lu-d-sci">'+luEsc(bin)+'</p>'+
+      (s.mainCommonName ? '<p class="lu-d-common">'+luCommonNames(s).english.slice(0, 2).map(luEsc).join(' · ')+'</p>' : '')+
+      (dk ? '<p class="lu-d-common lu-dk">🇩🇰 '+luEsc(dk.allNames.join(' / '))+'</p>' : '')+
+      '<p class="lu-d-authority">'+luEsc((s.authoritySpeciesAuthor||'')+' '+(s.authoritySpeciesYear||''))+'</p>'+
+      '<div class="lu-links">'+links+'</div>'+
+    '</div><div class="lu-head-acts"><button type="button" class="lu-head-close" aria-label="Close this record">Close</button>'+
+      plotStripHTML(bin)+cmpToggleHTML(s)+'</div></div>'+
+    '<div class="lu-list">'+
+      luSizeHTML(s)+
+      luCallRowHTML(s, directCall, callReference, bin)+
+      luForagingHTML(s)+
+      luPlaceRowsHTML(s)+
+      luFamilyRowHTML(s)+
+      luHistoryHTML(s)+
+      evidence+
+    '</div>'+
+    (evidence ? '' : prov);
+}
+
+/* ---- the rows below the size, foraging, naming and evidence rows ---- */
+const LU_IUCN = {LC:'Least concern', NT:'Near threatened', VU:'Vulnerable', EN:'Endangered', CR:'Critically endangered',
+  EW:'Extinct in the wild', EX:'Extinct', DD:'Data deficient', NE:'Not evaluated'};
+// a decorative mini scale for a call, log from 10 to 220 kHz
+const LU_KHZ = [10, 220];
+function luKhzPos(v){
+  return Math.max(0, Math.min(100, (Math.log(v)-Math.log(LU_KHZ[0]))/(Math.log(LU_KHZ[1])-Math.log(LU_KHZ[0]))*100));
+}
+
+function luCallRowHTML(s, directCall, callReference, bin){
+  const body = luCallHTML(directCall, callReference, s.family, s.genus, bin)+
+    luLocalityHTML(s.id, directCall, bin)+(directCall ? '' : luCallSearchHTML(s.id));
+  let value = 'No measurement yet', sub = '', track = '';
+  const badge = '<span class="lu-inferred-badge">Inferred</span>';
+  if(directCall && directCall.format === 'structured'){
+    const v = (directCall.variants||[])[0], o = v && v.overview;
+    if(o && o.peak != null){
+      value = luEsc(o.peak)+' kHz peak';
+      if(o.low != null && o.high != null){
+        sub = luEsc(o.low)+'–'+luEsc(o.high)+' kHz';
+        track = '<span class="lu-size-track" aria-hidden="true"><span class="lu-size-band" style="left:'+luKhzPos(o.low)+'%;width:'+
+          Math.max(.8, luKhzPos(o.high)-luKhzPos(o.low))+'%"></span><span class="lu-size-dot" style="left:'+luKhzPos(o.peak)+'%"></span></span>';
+      }
+    } else if(o && o.low != null && o.high != null){
+      value = luEsc(o.low)+'–'+luEsc(o.high)+' kHz';
+    } else {
+      value = 'Measured';
+    }
+    const n = directCall.n_sources;
+    if(n) sub = (sub ? sub+' · ' : '')+n+' source'+(n===1 ? '' : 's');
+  } else if(directCall){
+    value = 'Call on file';
+    sub = luEsc(directCall.summary);
+  } else {
+    const inf = luState.genusInference[s.genus] || luState.familyInference[s.family];
+    if(inf){
+      if(inf.mode === 'none' || inf.mode === 'non_laryngeal_clicks') value = LU_MODE_HEADLINE[inf.mode];
+      else if(inf.show_range) value = luEsc(inf.low)+'–'+luEsc(inf.high)+' kHz';
+      sub = badge+(inf.derived ? 'from other species of the genus' : 'expected for its group');
+    }
+  }
+  return luAccHTML('lu-call', '', 'Call', value, sub, track, body);
+}
+
+// where it lives, then its conservation status (the other pages swap this for their own rows)
+function luPlaceRowsHTML(s){
+  const countries = (s.countryDistribution||'').split('|').map(x=>x.trim()).filter(x=>x && x!=='NA');
+  const continents = (s.continentDistribution||'').replace(/\|/g,', ');
+  const region = s.biogeographicRealm ? [s.biogeographicRealm.replace(/\|/g,', '), continents] : [s.range];
+  const where = luAccHTML('', '', 'Where',
+    !countries.length ? '—' : countries.length <= 3 ? luCountriesHTML(s) : countries.length+' countries',
+    luEsc(region.filter(x=>x && x!=='NA').join(' · ')), '',
+    '<dl>'+
         '<dt>Realm</dt><dd>'+luEsc(s.biogeographicRealm||'—')+'</dd>'+
         '<dt>Continents</dt><dd>'+luEsc((s.continentDistribution||'—').replace(/\|/g,', '))+'</dd>'+
         '<dt>Countries</dt><dd>'+luCountriesHTML(s)+'</dd>'+
-      '</dl>'+luCountriesFootnote(s)+'</section>'+
-      '<section class="lu-section"><h4>Call</h4>'+luCallHTML(directCall, callReference, s.family, s.genus, bin)+
-        luLocalityHTML(s.id, directCall, bin)+(directCall ? '' : luCallSearchHTML(s.id))+'</section>'+
-    '</div>'+
-    luSizeHTML(s)+
-    luForagingHTML(s)+
-    luEvidenceHTML(s)+
-    luHistoryHTML(s)+
-    '<p class="lu-prov">Sources: '+sources.join(' · ')+'</p>';
+      '</dl>'+luCountriesFootnote(s));
+  const code = s.iucnStatus||'NA';
+  const status = luAccHTML('', '', 'Status',
+    '<span class="lu-status '+luStatusClass(s.iucnStatus)+'">'+luEsc(code)+'</span> '+luEsc(LU_IUCN[code]||''),
+    s.extinct==='1' ? 'Extinct' : 'Not extinct', '',
+    '<dl>'+
+        '<dt>IUCN status</dt><dd><span class="lu-status '+luStatusClass(s.iucnStatus)+'">'+code+'</span> '+luEsc(LU_IUCN[code]||'')+'</dd>'+
+        '<dt>Extinct</dt><dd>'+(s.extinct==='1' ? 'Yes' : 'No')+'</dd>'+
+      '</dl>');
+  return where+status;
+}
+
+// the full rank ladder, order to genus
+const LU_RANKS = [['order','Order'],['suborder','Suborder'],['infraorder','Infraorder'],['superfamily','Superfamily'],
+  ['family', 'Family'],['subfamily','Subfamily'],['tribe','Tribe'],['genus','Genus']];
+function luFamilyRowHTML(s){
+  const ranks = LU_RANKS.filter(([k])=>s[k] && s[k]!=='NA');
+  if(!ranks.length) return '';
+  return luAccHTML('', '', 'Family', luEsc(s.family && s.family!=='NA' ? s.family : s.genus||''), luEsc(s.order && s.order!=='NA' ? s.order : ''), '',
+    '<dl>'+ranks.map(([k, label])=>'<dt>'+label+'</dt><dd>'+(k==='genus' ? '<i>'+luEsc(s[k])+'</i>' : luEsc(s[k]))+'</dd>').join('')+'</dl>');
 }
 
 async function luSelectSpecies(id, focusCard = false){
@@ -5817,9 +6026,7 @@ function plotStripHTML(binomial){
   if(!plotState.points) return '<div class="plot-slot" data-sci="'+luEsc(binomial)+'" hidden></div>';
   const p = plotState.byName[binomial];
   if(!p) return '';
-  return '<div class="plot-strip"><span class="plot-strip-k">In the call plot</span>'+
-    '<span class="plot-strip-v">'+plotNum(p.fa)+' mm forearm · '+(p.plo!=null ? luEsc(p.d) : plotNum(p.pk)+' kHz')+' peak</span>'+
-    '<button type="button" class="plot-jump" data-sci="'+luEsc(binomial)+'">'+(plotState.view==='plot' ? 'Show in tree' : 'Show in call plot')+'</button></div>';
+  return '<div class="plot-strip"><button type="button" class="plot-jump" data-sci="'+luEsc(binomial)+'">'+(plotState.view==='plot' ? 'Show in tree' : 'Show in call plot')+'</button></div>';
 }
 function plotSyncJumpLabels(){
   document.querySelectorAll('.plot-jump').forEach(b=>{ b.textContent = plotState.view==='plot' ? 'Show in tree' : 'Show in call plot'; });
