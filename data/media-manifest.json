@@ -188,7 +188,19 @@
    "status": "unavailable"
   },
   "1004366": {
-   "status": "unavailable"
+   "status": "available",
+   "path": "images/1004366-feab8a40805b.webp",
+   "sourceUrl": "https://www.inaturalist.org/observations/413946603",
+   "providerAssetId": "761950405",
+   "attribution": "(c) Bob Zakaria, some rights reserved (CC BY-NC)",
+   "license": "CC-BY-NC",
+   "alt": "Dyacopterus spadiceus",
+   "retrievedAt": "2026-11-30T13:28:19.832849+00:00",
+   "sourceHash": "f26f6d15299bc39c87a98b782d6afed1f2f3530aece7c2c55bebf79fb0377248",
+   "outputHash": "feab8a40805bf3928de196f1189adde23ee311e11a9d7752f05cc61ebf44c262",
+   "width": 75,
+   "height": 75,
+   "modified": true
   },
   "1004367": {
    "status": "available",
@@ -268,7 +280,19 @@
    "modified": true
   },
   "1004373": {
-   "status": "unavailable"
+   "status": "available",
+   "path": "images/1004373-f8ce46b6e5fb.webp",
+   "sourceUrl": "https://www.inaturalist.org/taxa/1370860",
+   "providerAssetId": "701567800",
+   "attribution": "(c) Royle Safaris, some rights reserved (CC BY-NC), uploaded by Royle Safaris",
+   "license": "CC-BY-NC",
+   "alt": "Thoopterus suhaniahae",
+   "retrievedAt": "2026-11-30T13:28:21.467326+00:00",
+   "sourceHash": "83156bce51a976a4d9ea8479b9c80e15c81cf84d939ade4828c76cbfd7a04c70",
+   "outputHash": "f8ce46b6e5fb4c7b719d3988929dca9de5d9cba82e240663ef7326b0cd137136",
+   "width": 75,
+   "height": 75,
+   "modified": true
   },
   "1004374": {
    "status": "available",
@@ -350,10 +374,10 @@
    "path": "images/1004379-1cb7607165c4.webp",
    "sourceUrl": "https://www.inaturalist.org/taxa/40792",
    "providerAssetId": "298024304",
-   "attribution": "(c) Lawrence Hylton, some rights reserved (CC BY), uploaded by Lawrence Hylton",
-   "license": "CC-BY",
+   "attribution": "(c) Lawrence Hylton, some rights reserved (CC BY-NC), uploaded by Lawrence Hylton",
+   "license": "CC-BY-NC",
    "alt": "Cynopterus sphinx",
-   "retrievedAt": "2026-09-04T09:13:12.506545+00:00",
+   "retrievedAt": "2026-11-30T13:43:52.602641+00:00",
    "sourceHash": "e97bbf7e5f29bf2232550e72fb51a158f22367d2fc2574d2c6513fe2ad470e4b",
    "outputHash": "1cb7607165c45cfc12bff1cd0bf91bab749d63713b0bc78172d462996db2923d",
    "width": 75,
@@ -715,7 +739,19 @@
    "modified": true
   },
   "1004410": {
-   "status": "unavailable"
+   "status": "available",
+   "path": "images/1004410-f04ddefa2d2e.webp",
+   "sourceUrl": "https://www.inaturalist.org/observations/384083345",
+   "providerAssetId": "703035696",
+   "attribution": "(c) Jasmine Vink, some rights reserved (CC BY-NC)",
+   "license": "CC-BY-NC",
+   "alt": "Syconycteris carolinae",
+   "retrievedAt": "2026-11-30T13:28:41.649104+00:00",
+   "sourceHash": "6524ff92381597e613c09991208f039d20ffcb5c420dddffbe34d4fd6b53de44",
+   "outputHash": "f04ddefa2d2e66485719cff37bc75988f7384d3bd83a62c63cdfe1964de9ad2c",
+   "width": 75,
+   "height": 75,
+   "modified": true
   },
   "1004411": {
    "status": "unavailable"
@@ -1024,10 +1060,10 @@
    "path": "images/1004444-4a02319b1215.jpg",
    "sourceUrl": "https://www.inaturalist.org/observations/18422032",
    "providerAssetId": "28161237",
-   "attribution": "(c) matthewkwan, some rights reserved (CC BY-ND)",
-   "license": "CC-BY-ND",
+   "attribution": "(c) matthewkwan, some rights reserved (CC BY-NC-ND)",
+   "license": "CC-BY-NC-ND",
    "alt": "Acerodon jubatus",
-   "retrievedAt": "2026-09-04T09:14:56.123542+00:00",
+   "retrievedAt": "2026-11-30T13:44:47.123147+00:00",
    "sourceHash": "4a02319b121558d46b8f708a4072b4aee8b44a1a04b376e7f89d0543d0b49b3b",
    "outputHash": "4a02319b121558d46b8f708a4072b4aee8b44a1a04b376e7f89d0543d0b49b3b",
    "width": 240,
@@ -1546,10 +1582,10 @@
    "path": "images/1004490-42322fe37c25.webp",
    "sourceUrl": "https://www.inaturalist.org/observations/329438803",
    "providerAssetId": "597168533",
-   "attribution": "(c) Lawrence Hylton, some rights reserved (CC BY)",
-   "license": "CC-BY",
+   "attribution": "(c) Lawrence Hylton, some rights reserved (CC BY-NC)",
+   "license": "CC-BY-NC",
    "alt": "Pteropus poliocephalus",
-   "retrievedAt": "2026-09-04T09:16:10.589036+00:00",
+   "retrievedAt": "2026-11-30T13:45:35.680055+00:00",
    "sourceHash": "c3ea86d3a3dd7f12735fbb1c4b162abe2d5ea11d59f9f545d8b0cd03515c96f8",
    "outputHash": "42322fe37c2504a398fa0b6db51503df7c00f91ab118bfd04efd7003c7385b39",
    "width": 75,
@@ -2547,7 +2583,19 @@
    "modified": true
   },
   "1004569": {
-   "status": "unavailable"
+   "status": "available",
+   "path": "images/1004569-809e07f16dde.webp",
+   "sourceUrl": "https://www.inaturalist.org/taxa/74421",
+   "providerAssetId": "579183676",
+   "attribution": "(c) Jerrica Agebigo, some rights reserved (CC BY-NC), uploaded by Jerrica Agebigo",
+   "license": "CC-BY-NC",
+   "alt": "Hipposideros edwardshilli",
+   "retrievedAt": "2026-11-30T13:30:15.868634+00:00",
+   "sourceHash": "380497753e2a3633c06323db77acf34e6539d25bcd4dd3f1549b976e85f5e92d",
+   "outputHash": "809e07f16dde549399c49ae3a3fc23108f26a7399c6c92894e5bdedac03318f5",
+   "width": 75,
+   "height": 75,
+   "modified": true
   },
   "1004570": {
    "status": "unavailable"
@@ -5336,7 +5384,19 @@
    "height": 75
   },
   "1004803": {
-   "status": "unavailable"
+   "status": "available",
+   "path": "images/1004803-846d24588458.webp",
+   "sourceUrl": "https://www.inaturalist.org/taxa/41358",
+   "providerAssetId": "734207293",
+   "attribution": "(c) Auzan Sukaton, some rights reserved (CC BY-NC), uploaded by Auzan Sukaton",
+   "license": "CC-BY-NC",
+   "alt": "Emballonura beccarii",
+   "retrievedAt": "2026-11-30T13:32:05.989882+00:00",
+   "sourceHash": "628adfe33bd06060eb8adfdbfa88a62257621396900bc562401be67e2b01818b",
+   "outputHash": "846d2458845847c0f3520c6c650873648840aef2b3e6ed5d799f654072e86ece",
+   "width": 75,
+   "height": 75,
+   "modified": true
   },
   "1004804": {
    "status": "unavailable"
@@ -7293,7 +7353,19 @@
    "status": "unavailable"
   },
   "1004964": {
-   "status": "unavailable"
+   "status": "available",
+   "path": "images/1004964-90d8efdab0a1.webp",
+   "sourceUrl": "https://www.inaturalist.org/observations/116297515",
+   "providerAssetId": "196295945",
+   "attribution": "(c) Thomas Hiller (he/him), some rights reserved (CC BY-NC)",
+   "license": "CC-BY-NC",
+   "alt": "Micronycteris tresamici",
+   "retrievedAt": "2026-11-30T13:33:18.838210+00:00",
+   "sourceHash": "46ef0d4555257b3fdfdc78faf207a1308c09a82bb80cf7942e91455966e97cf2",
+   "outputHash": "90d8efdab0a1ad5fbb63d025bc9c207b27044bb918dd59144c323ce77e4e8c93",
+   "width": 75,
+   "height": 75,
+   "modified": true
   },
   "1004965": {
    "status": "available",
@@ -9013,7 +9085,19 @@
    "modified": true
   },
   "1005094": {
-   "status": "unavailable"
+   "status": "available",
+   "path": "images/1005094-0af8e2df2a75.webp",
+   "sourceUrl": "https://www.inaturalist.org/taxa/75178",
+   "providerAssetId": "763265996",
+   "attribution": "(c) flor torralbo, some rights reserved (CC BY-NC), uploaded by flor torralbo",
+   "license": "CC-BY-NC",
+   "alt": "Thyroptera devivoi",
+   "retrievedAt": "2026-11-30T13:33:48.912252+00:00",
+   "sourceHash": "91a2617f5f90a586f0e9447d209c3acd8bfe6d90a90a171d8f88775d5aa9f88c",
+   "outputHash": "0af8e2df2a757b9d1bc1f3eeafac1594aeda67137c1089209631c217c583fb2a",
+   "width": 75,
+   "height": 75,
+   "modified": true
   },
   "1005095": {
    "status": "available",
@@ -10269,7 +10353,19 @@
    "modified": true
   },
   "1005207": {
-   "status": "unavailable"
+   "status": "available",
+   "path": "images/1005207-ec586bf15c40.webp",
+   "sourceUrl": "https://www.inaturalist.org/taxa/1431065",
+   "providerAssetId": "6532480",
+   "attribution": "(c) Debbie Baker, some rights reserved (CC BY-NC), uploaded by Debbie Baker",
+   "license": "CC-BY-NC",
+   "alt": "Molossus verrilli",
+   "retrievedAt": "2026-11-30T13:35:01.335636+00:00",
+   "sourceHash": "1a38564de6cee1be3f2fce757f5fb7fa1b4421fcae6510cbc52b8ba84cc052bc",
+   "outputHash": "ec586bf15c403c09637185dcef63c0a6be30cfdc60fcef66cd8a930e20f17f7a",
+   "width": 75,
+   "height": 75,
+   "modified": true
   },
   "1005208": {
    "status": "available",
@@ -11058,7 +11154,19 @@
    "modified": true
   },
   "1005276": {
-   "status": "unavailable"
+   "status": "available",
+   "path": "images/1005276-3ee1284df2df.webp",
+   "sourceUrl": "https://www.inaturalist.org/taxa/74730",
+   "providerAssetId": "749792799",
+   "attribution": "(c) José G. Martínez-Fonseca, some rights reserved (CC BY-NC), uploaded by José G. Martínez-Fonseca",
+   "license": "CC-BY-NC",
+   "alt": "Natalus major",
+   "retrievedAt": "2026-11-30T13:35:40.160389+00:00",
+   "sourceHash": "80c99435af87d0a9ae6ffb79d5cdc7b5b0f8686f941e28f979cae12c82a97336",
+   "outputHash": "3ee1284df2df4d1e3aef83e3e309f98c69ba0f1711eb52e44229d8e7a6f445df",
+   "width": 75,
+   "height": 75,
+   "modified": true
   },
   "1005277": {
    "status": "available",
@@ -11442,7 +11550,19 @@
    "modified": true
   },
   "1005312": {
-   "status": "unavailable"
+   "status": "available",
+   "path": "images/1005312-b650b9260e9e.webp",
+   "sourceUrl": "https://www.inaturalist.org/taxa/74873",
+   "providerAssetId": "289654786",
+   "attribution": "(c) Tejas M, some rights reserved (CC BY), uploaded by Tejas M",
+   "license": "CC-BY",
+   "alt": "Phoniscus jagorii",
+   "retrievedAt": "2026-11-30T13:36:06.460180+00:00",
+   "sourceHash": "622dd9a2266898a296a4482f5aa97eb2f8a4fc055107e389ce390ebf2b1f00dd",
+   "outputHash": "b650b9260e9ecac1fc4f3a6e39a56a58009620f69b3a768deadbd5577696c329",
+   "width": 75,
+   "height": 75,
+   "modified": true
   },
   "1005313": {
    "status": "available",
@@ -12798,7 +12918,19 @@
    "status": "unavailable"
   },
   "1005440": {
-   "status": "unavailable"
+   "status": "available",
+   "path": "images/1005440-3f33f15940c5.webp",
+   "sourceUrl": "https://www.inaturalist.org/taxa/40326",
+   "providerAssetId": "405393712",
+   "attribution": "(c) nawalbd, some rights reserved (CC BY-NC)",
+   "license": "CC-BY-NC",
+   "alt": "Myotis montivagus",
+   "retrievedAt": "2026-11-30T13:37:23.118789+00:00",
+   "sourceHash": "07f3a330b0fb101231256dd5af8833f6d346d9a36b6c4e69a4557a955e4b4fe2",
+   "outputHash": "3f33f15940c5566cce01698c3a6ffb3d70fd0e9ed848b34402796ade55fb3a6f",
+   "width": 75,
+   "height": 75,
+   "modified": true
   },
   "1005441": {
    "status": "available",
@@ -17162,18 +17294,18 @@
   },
   "1005913": {
    "status": "available",
-   "path": "images/1005913-3abb374475e3.jpeg",
+   "path": "images/1005913-cc8f623274bf.webp",
    "sourceUrl": "https://www.inaturalist.org/observations/17811121",
    "providerAssetId": "27179788",
-   "attribution": "(c) Dean Hester, some rights reserved (CC BY-NC-ND)",
-   "license": "CC-BY-NC-ND",
+   "attribution": "(c) Dean Hester, some rights reserved (CC BY)",
+   "license": "CC-BY",
    "alt": "Halichoerus grypus",
-   "retrievedAt": "2026-09-04T09:45:32.373695+00:00",
-   "sourceHash": "3abb374475e390a8a90ad1a42500c60b7dd929dd70f261c82656eafc6ea67987",
-   "outputHash": "3abb374475e390a8a90ad1a42500c60b7dd929dd70f261c82656eafc6ea67987",
-   "width": 240,
-   "height": 159,
-   "modified": false
+   "retrievedAt": "2026-11-30T14:06:28.220500+00:00",
+   "sourceHash": "22813aac064d1918f4fdf186e580a6f512750c582173ad36409ee9489f6f6e58",
+   "outputHash": "cc8f623274bfdd2688191f1c72d5a5f0ccb1e13cb515032504909406856d0489",
+   "width": 75,
+   "height": 75,
+   "modified": true
   },
   "1005914": {
    "status": "available",
